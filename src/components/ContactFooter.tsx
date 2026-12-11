@@ -1,0 +1,177 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { Check, Copy, Mail, X } from 'lucide-react'
+import { useState } from 'react'
+import { CONTACT_INFO } from '../data/content'
+
+interface ContactFooterProps {
+  selectedPackage: string | null
+  onClearPackage: () => void
+}
+
+export function ContactFooter({
+  selectedPackage,
+  onClearPackage,
+}: ContactFooterProps) {
+  const [copied, setCopied] = useState(false)
+
+  const mailtoSubject = selectedPackage
+    ? `Richiesta informazioni: ${selectedPackage}`
+    : 'Richiesta collaborazione Video Editing'
+
+  const mailtoHref = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+    mailtoSubject
+  )}`
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_INFO.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2400)
+    } catch {
+      // Clipboard API may be unavailable in some contexts
+    }
+  }
+
+  return (
+    <footer id="contatti" className="relative bg-[#07070A] px-6 pt-20 pb-12">
+      <div className="mx-auto max-w-5xl">
+        {/* Impactful Contact Box with gradient purple border */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="relative rounded-3xl bg-gradient-to-br from-[#7C3AED]/60 via-[#A855F7]/35 to-white/10 p-[1px] shadow-[0_0_50px_rgba(168,85,247,0.16)]"
+        >
+          <div className="relative overflow-hidden rounded-[23px] bg-[#111118] px-6 py-12 text-center sm:px-12 sm:py-16">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-[#A855F7]/15 blur-3xl"
+            />
+
+            <span className="inline-block text-xs font-semibold tracking-[0.2em] text-[#A855F7] uppercase">
+              Iniziamo un progetto
+            </span>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Pronto a far crescere i tuoi video?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
+              Scrivimi per discutere del tuo prossimo progetto, ricevere un
+              preventivo rapido o impostare una collaborazione continuativa.
+            </p>
+
+            {/* Selected Package Badge */}
+            <AnimatePresence>
+              {selectedPackage && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 6 }}
+                  className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#A855F7]/40 bg-[#A855F7]/15 px-4 py-1.5 text-xs font-medium text-[#E9D5FF]"
+                >
+                  <span>
+                    Pacchetto selezionato:{' '}
+                    <strong className="font-semibold text-white">
+                      {selectedPackage}
+                    </strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onClearPackage}
+                    aria-label="Rimuovi pacchetto selezionato"
+                    className="rounded-full p-0.5 text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Primary Actions */}
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+              <a
+                href={mailtoHref}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A855F7] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(168,85,247,0.35)] transition hover:bg-[#9333EA] sm:w-auto"
+              >
+                <Mail className="h-4 w-4" />
+                Invia una Email
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-medium text-zinc-200 transition hover:border-[#A855F7]/60 hover:bg-white/10 sm:w-auto"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#A855F7]" />
+                    Copiata
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    {CONTACT_INFO.email}
+                  </>
+                )}
+              </button>
+
+              <a
+                href={CONTACT_INFO.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#A855F7] hover:bg-[#A855F7]/15 sm:w-auto"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4 text-[#A855F7]"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                {CONTACT_INFO.instagramHandle}
+              </a>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Minimal Footer */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-zinc-500 sm:flex-row">
+          <p>© 2026 Giovanni Carcaci — Video Editing &amp; Post-Production</p>
+          <nav className="flex items-center gap-6">
+            <a href="#portfolio" className="transition hover:text-white">
+              Portfolio
+            </a>
+            <a href="#pacchetti" className="transition hover:text-white">
+              Pacchetti
+            </a>
+            <a href="#contatti" className="transition hover:text-white">
+              Contatti
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {copied && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#A855F7]/50 bg-[#111118] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(168,85,247,0.3)]"
+          >
+            <Check className="h-4 w-4 text-[#A855F7]" />
+            Email copiata!
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </footer>
+  )
+}
