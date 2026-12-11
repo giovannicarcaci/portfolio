@@ -15,6 +15,10 @@ export function ContactFooter({
 }: ContactFooterProps) {
   const [copied, setCopied] = useState(false)
 
+  const hasValidEmail =
+    content.contact.email !== 'coming soon' &&
+    content.contact.email.includes('@')
+
   const mailtoSubject = selectedPackage
     ? `Richiesta informazioni: ${selectedPackage}`
     : 'Richiesta collaborazione Video Editing'
@@ -96,31 +100,43 @@ export function ContactFooter({
 
             {/* Primary Actions */}
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-              <a
-                href={mailtoHref}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
-              >
-                <Mail className="h-4 w-4" />
-                Invia una Email
-              </a>
+              {hasValidEmail ? (
+                <>
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
+                  >
+                    <Mail className="h-4 w-4" />
+                    Invia una Email
+                  </a>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-medium text-zinc-200 transition hover:border-[#A855F7]/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4 text-[#A855F7]" />
-                    Copiata
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    {content.contact.email}
-                  </>
-                )}
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-medium text-zinc-200 transition hover:border-[#A855F7]/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#A855F7]" />
+                        Copiata
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" />
+                        {content.contact.email}
+                      </>
+                    )}
+                  </button>
+                </>
+              ) : (
+                <div
+                  aria-disabled="true"
+                  className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-sm font-medium text-zinc-400 sm:w-auto"
+                >
+                  <Mail className="h-4 w-4 text-zinc-500" />
+                  <span>Email: {content.contact.email}</span>
+                </div>
+              )}
 
               <a
                 href={content.contact.instagramUrl}
