@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Mail, X } from 'lucide-react'
 import { useState } from 'react'
-import { CONTACT_INFO } from '../data/content'
+import { content } from '../data/content'
 
 interface ContactFooterProps {
   selectedPackage: string | null
@@ -18,13 +18,13 @@ export function ContactFooter({
     ? `Richiesta informazioni: ${selectedPackage}`
     : 'Richiesta collaborazione Video Editing'
 
-  const mailtoHref = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${content.contact.email}?subject=${encodeURIComponent(
     mailtoSubject
   )}`
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(CONTACT_INFO.email)
+      await navigator.clipboard.writeText(content.contact.email)
       setCopied(true)
       setTimeout(() => setCopied(false), 2400)
     } catch {
@@ -110,13 +110,13 @@ export function ContactFooter({
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    {CONTACT_INFO.email}
+                    {content.contact.email}
                   </>
                 )}
               </button>
 
               <a
-                href={CONTACT_INFO.instagramUrl}
+                href={content.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#A855F7] hover:bg-[#A855F7]/15 sm:w-auto"
@@ -135,7 +135,7 @@ export function ContactFooter({
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                 </svg>
-                {CONTACT_INFO.instagramHandle}
+                {content.contact.instagramHandle}
               </a>
             </div>
           </div>

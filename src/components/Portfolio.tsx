@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Film, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { REELS, type ReelItem } from '../data/content'
+import { content, type ReelItem } from '../data/content'
 
 function ReelCard({
   reel,
@@ -146,7 +146,7 @@ export function Portfolio() {
         </motion.div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {REELS.map((reel, index) => (
+          {content.reels.map((reel, index) => (
             <ReelCard
               key={reel.id}
               reel={reel}

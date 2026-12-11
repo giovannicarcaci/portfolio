@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Check, Sparkles } from 'lucide-react'
-import { PACKAGES } from '../data/content'
+import { content } from '../data/content'
 
 interface PackagesProps {
   onSelectPackage: (packageName: string) => void
@@ -39,7 +39,7 @@ export function Packages({ onSelectPackage }: PackagesProps) {
         </motion.div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-stretch">
-          {PACKAGES.map((pkg, index) => {
+          {content.packages.map((pkg, index) => {
             const isFeatured = Boolean(pkg.featured)
             return (
               <motion.div
