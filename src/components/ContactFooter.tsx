@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Mail, X } from 'lucide-react'
 import { useState } from 'react'
 import { content } from '../data/content'
+import { clearSpotlightCoords, updateSpotlightCoords } from './SpotlightCard'
 
 interface ContactFooterProps {
   selectedPackage: string | null
@@ -19,7 +20,7 @@ export function ContactFooter({
     : 'Richiesta collaborazione Video Editing'
 
   const mailtoHref = `mailto:${content.contact.email}?subject=${encodeURIComponent(
-    mailtoSubject
+    mailtoSubject,
   )}`
 
   const handleCopyEmail = async () => {
@@ -33,29 +34,34 @@ export function ContactFooter({
   }
 
   return (
-    <footer id="contatti" className="relative bg-[#07070A] px-6 pt-20 pb-12">
+    <footer
+      id="contatti"
+      className="relative border-t border-white/[0.06] bg-[#07070A] px-6 pt-20 pb-12"
+    >
       <div className="mx-auto max-w-5xl">
-        {/* Impactful Contact Box with gradient purple border */}
+        {/* Studio CTA Box with Spotlight Border */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-          className="relative rounded-3xl bg-gradient-to-br from-[#7C3AED]/60 via-[#A855F7]/35 to-white/10 p-[1px] shadow-[0_0_50px_rgba(168,85,247,0.16)]"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          onMouseMove={updateSpotlightCoords}
+          onMouseLeave={clearSpotlightCoords}
+          className="spotlight-card relative overflow-hidden rounded-3xl border border-white/12 bg-[#111118] px-6 py-12 text-center shadow-[0_0_60px_rgba(124,58,237,0.12)] sm:px-12 sm:py-16"
         >
-          <div className="relative overflow-hidden rounded-[23px] bg-[#111118] px-6 py-12 text-center sm:px-12 sm:py-16">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-[#A855F7]/15 blur-3xl"
-            />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 left-1/2 h-60 w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.22)_0%,transparent_70%)] blur-3xl"
+          />
 
-            <span className="inline-block text-xs font-semibold tracking-[0.2em] text-[#A855F7] uppercase">
-              Iniziamo un progetto
+          <div className="relative z-10">
+            <span className="inline-block font-mono text-xs font-semibold tracking-[0.2em] text-[#A855F7] uppercase">
+              04 / Iniziamo un progetto
             </span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
               Pronto a far crescere i tuoi video?
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
               Scrivimi per discutere del tuo prossimo progetto, ricevere un
               preventivo rapido o impostare una collaborazione continuativa.
             </p>
@@ -64,10 +70,11 @@ export function ContactFooter({
             <AnimatePresence>
               {selectedPackage && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 6 }}
+                  initial={{ opacity: 0, scale: 0.96, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                  className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#A855F7]/40 bg-[#A855F7]/15 px-4 py-1.5 text-xs font-medium text-[#E9D5FF]"
+                  exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#A855F7]/45 bg-[#A855F7]/15 px-4 py-1.5 text-xs font-medium text-[#E9D5FF]"
                 >
                   <span>
                     Pacchetto selezionato:{' '}
@@ -88,10 +95,10 @@ export function ContactFooter({
             </AnimatePresence>
 
             {/* Primary Actions */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={mailtoHref}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A855F7] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(168,85,247,0.35)] transition hover:bg-[#9333EA] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
               >
                 <Mail className="h-4 w-4" />
                 Invia una Email
@@ -100,7 +107,7 @@ export function ContactFooter({
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-medium text-zinc-200 transition hover:border-[#A855F7]/60 hover:bg-white/10 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3.5 text-sm font-medium text-zinc-200 transition hover:border-[#A855F7]/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
               >
                 {copied ? (
                   <>
@@ -119,7 +126,7 @@ export function ContactFooter({
                 href={content.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#A855F7] hover:bg-[#A855F7]/15 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#A855F7] hover:bg-[#A855F7]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -142,11 +149,16 @@ export function ContactFooter({
         </motion.div>
 
         {/* Minimal Footer */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-zinc-500 sm:flex-row">
-          <p>© 2026 Giovanni Carcaci — Video Editing &amp; Post-Production</p>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.07] pt-8 text-xs text-zinc-500 sm:flex-row">
+          <p className="font-mono text-[11px]">
+            © 2026 Giovanni Carcaci — Video Editing &amp; Post-Production
+          </p>
           <nav className="flex items-center gap-6">
             <a href="#portfolio" className="transition hover:text-white">
               Portfolio
+            </a>
+            <a href="#chi-sono" className="transition hover:text-white">
+              Chi Sono
             </a>
             <a href="#pacchetti" className="transition hover:text-white">
               Pacchetti
@@ -165,6 +177,7 @@ export function ContactFooter({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#A855F7]/50 bg-[#111118] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(168,85,247,0.3)]"
           >
             <Check className="h-4 w-4 text-[#A855F7]" />

@@ -6,6 +6,7 @@ export interface ReelItem {
   category: string
   description: string
   videoSrc: string
+  poster?: string
   software: string[]
 }
 
@@ -67,22 +68,22 @@ export const CONTENT_BY_LOCALE: Record<Locale, SiteContent> = {
     brand: 'Giovanni Carcaci',
     about: {
       title: 'Chi Sono',
-      headline: 'Video Editor, Developer & Studente di Informatica',
-      bio: 'Unisco precisione tecnica, ritmo narrativo e color grading in DaVinci Resolve Studio e CapCut Pro per trasformare ogni clip in un contenuto ad alta ritenzione.',
+      headline: 'Video Editor & Software Developer (Studente di Informatica)',
+      bio: 'Porto il metodo ingegneristico dello sviluppo software nella post-produzione video: pipeline ordinate, consegne puntuali e zero improvvisazione. Unisco sguardo cinematografico e controllo tecnico in DaVinci Resolve Studio e CapCut Pro per costruire montaggi solidi, dal primo hook all’ultimo frame.',
       highlights: [
-        'Montaggio ad alta ritenzione per Reels, TikTok e YouTube',
-        'Color grading cinematografico & sound design stratificato',
-        'Approccio tecnico da Developer e studente di Informatica',
+        'Occhio creativo + metodo da Software Developer',
+        'Consegne affidabili, workflow ordinato e zero ritardi',
+        'Padronanza di DaVinci Resolve Studio e CapCut Pro',
       ],
       software: [
         {
           name: 'DaVinci Resolve Studio',
-          role: 'Color Grading, Editing & Sound Design',
+          role: 'Color Grading, Editing, Fusion VFX & Sound Design',
           primary: true,
         },
         {
           name: 'CapCut Pro',
-          role: 'Short-Form, Motion & Sottotitoli',
+          role: 'Short-Form, Motion Captions & Pacing Dinamico',
           primary: false,
         },
       ],
@@ -109,71 +110,71 @@ export const CONTENT_BY_LOCALE: Record<Locale, SiteContent> = {
     reels: [
       {
         id: 'reel-1',
-        title: 'Toyota GT86 — Night Run',
+        title: 'Toyota GT86 — Fast Cinematic',
         category: 'Automotive / Reels',
         description:
-          'Montaggio automotive ad alto impatto per Toyota GT86 con speed ramp, sound design stratificato e color grading cinematografico in DaVinci Resolve Studio.',
-        videoSrc: '/videos/gt86-night.mp4',
+          'Speed ramp calibrati al frame, sound design stratificato su motore e scarico e color grading notturno in DaVinci Resolve Studio per massimizzare l’impatto visivo.',
+        videoSrc: '/videos/reel-1.mp4',
         software: ['DaVinci Resolve Studio', 'CapCut Pro'],
       },
       {
         id: 'reel-2',
-        title: 'Toyota GT86 — Rolling Shots',
-        category: 'Automotive / Color',
+        title: 'NoiStudiamo.it — Promo Launch',
+        category: 'EdTech / Promo',
         description:
-          'Sequenza dinamica su Toyota GT86 con tagli a tempo di beat, transizioni fluide e look notturno contrastato.',
-        videoSrc: '/videos/gt86-rolling.mp4',
-        software: ['DaVinci Resolve Studio'],
+          'Apertura in aula universitaria, hook parlato nei primi 3 secondi, ritmo serrato e sottotitoli dinamici progettati per bloccare lo scroll e convertire.',
+        videoSrc: '/videos/reel-2.mp4',
+        software: ['CapCut Pro', 'DaVinci Resolve Studio'],
       },
       {
         id: 'reel-3',
-        title: 'NoiStudiamo.it — Edu Hook',
-        category: 'EdTech / Short-Form',
+        title: 'NoiStudiamo.it — Brand Campaign',
+        category: 'Commercial / Reels',
         description:
-          'Reel ad alta ritenzione per NoiStudiamo.it con hook visivo nei primi 3 secondi, sottotitoli dinamici e pacing ottimizzato per i social.',
-        videoSrc: '/videos/noistudiamo-reel.mp4',
-        software: ['CapCut Pro', 'DaVinci Resolve Studio'],
+          'Storytelling moderno, transizioni fluide e pulizia visiva calibrata per sostenere la retention dal primo frame fino alla call to action finale.',
+        videoSrc: '/videos/reel-3.mp4',
+        software: ['DaVinci Resolve Studio', 'CapCut Pro'],
       },
     ],
     packages: [
       {
         id: 'pkg-1',
-        name: '01. Short-Form Pack',
-        subtitle: 'Ideale per Reels, TikTok e YouTube Shorts ad alto impatto.',
+        name: '01. Short-Form & Reels',
+        subtitle: 'Per creator, brand e pagine che vogliono fermare lo scroll su Reels, TikTok e Shorts.',
         price: 'Su richiesta',
         features: [
-          'Montaggio dinamico ad alta ritenzione',
-          'Sottotitoli animati e motion graphics',
-          'Sound design ed effetti sonori dedicati',
-          'Color correction e look coerente con il brand',
-          'Ottimizzazione hook nei primi 3 secondi',
+          'Hook visivo e sonoro calibrato sui primi 3 secondi',
+          'Tagli serrati, pattern interrupt e pacing ad alta retention',
+          'Sottotitoli dinamici e micro-animazioni leggibili su mobile',
+          'Sound design stratificato (SFX, riser, hit) e pulizia voce',
+          'Color correction coerente con l’identità del profilo',
         ],
       },
       {
         id: 'pkg-2',
         name: '02. YouTube Long-Form',
-        subtitle: 'Il formato completo per creator e canali che puntano alla crescita.',
+        subtitle: 'Per creator e canali divulgativi o tech che puntano su watch time e crescita organica.',
         price: 'Su richiesta',
         featured: true,
         features: [
-          'Storytelling strutturato e pacing cinematografico',
-          'B-roll, grafiche informative e animazioni custom',
-          'Color grading professionale in DaVinci Resolve Studio',
-          'Mixaggio audio completo e riduzione rumori',
-          'Revisioni incluse fino al risultato perfetto',
+          'Intro ad alta ritenzione + storytelling strutturato per capitoli',
+          'B-roll mirati, grafiche esplicative e animazioni custom',
+          'Color grading cinematografico in DaVinci Resolve Studio',
+          'Mixaggio audio bilanciato, riduzione rumori e musica su misura',
+          'Workflow ordinato con revisioni mirate e consegna puntuale',
         ],
       },
       {
         id: 'pkg-3',
-        name: '03. Brand & Commercial',
-        subtitle: 'Produzione post-video su misura per aziende, lanci e campagne.',
+        name: '03. Commercial & Custom',
+        subtitle: 'Per aziende, lanci prodotto e campagne adv che richiedono qualità da spot.',
         price: 'Su richiesta',
         features: [
-          'Editing multi-formato (16:9, 9:16, 1:1)',
-          'VFX, compositing e clean-up avanzato',
-          'Color grading cinematografico dedicato',
-          'Consegna master ad alta qualità per ogni piattaforma',
-          'Supporto prioritario e workflow condiviso',
+          'Post-produzione completa con adattamento 16:9, 9:16 e 1:1',
+          'Compositing, clean-up e VFX mirati in DaVinci Fusion',
+          'Look development e color grading cinematografico dedicato',
+          'Master ad alto bitrate ottimizzati per ads e piattaforme social',
+          'Canale diretto, roadmap chiara e supporto prioritario',
         ],
       },
     ],
@@ -225,30 +226,30 @@ export const CONTENT_BY_LOCALE: Record<Locale, SiteContent> = {
     reels: [
       {
         id: 'reel-1',
-        title: 'Toyota GT86 — Night Run',
+        title: 'Toyota GT86 — Fast Cinematic',
         category: 'Automotive / Reels',
         description:
-          'High-impact automotive edit for Toyota GT86 featuring speed ramps, layered sound design, and cinematic color grading in DaVinci Resolve Studio.',
-        videoSrc: '/videos/gt86-night.mp4',
+          'Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio.',
+        videoSrc: '/videos/reel-1.mp4',
         software: ['DaVinci Resolve Studio', 'CapCut Pro'],
       },
       {
         id: 'reel-2',
-        title: 'Toyota GT86 — Rolling Shots',
-        category: 'Automotive / Color',
+        title: 'NoiStudiamo.it — Promo Launch',
+        category: 'EdTech / Promo',
         description:
-          'Dynamic Toyota GT86 sequence with beat-synced cuts, seamless transitions, and a high-contrast night look.',
-        videoSrc: '/videos/gt86-rolling.mp4',
-        software: ['DaVinci Resolve Studio'],
+          'University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic subtitles built to stop the scroll.',
+        videoSrc: '/videos/reel-2.mp4',
+        software: ['CapCut Pro', 'DaVinci Resolve Studio'],
       },
       {
         id: 'reel-3',
-        title: 'NoiStudiamo.it — Edu Hook',
-        category: 'EdTech / Short-Form',
+        title: 'NoiStudiamo.it — Brand Campaign',
+        category: 'Commercial / Reels',
         description:
-          'High-retention reel for NoiStudiamo.it with a 3-second visual hook, dynamic subtitles, and social-optimized pacing.',
-        videoSrc: '/videos/noistudiamo-reel.mp4',
-        software: ['CapCut Pro', 'DaVinci Resolve Studio'],
+          'Modern storytelling, seamless transitions, and crisp visual polish engineered to maximize viewer retention.',
+        videoSrc: '/videos/reel-3.mp4',
+        software: ['DaVinci Resolve Studio', 'CapCut Pro'],
       },
     ],
     packages: [
