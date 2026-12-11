@@ -98,7 +98,7 @@ export const PACKAGES: PackageItem[] = [
 ]
 
 export const CONTACT_INFO = {
-  email: 'giovannicarcaci05@gmail.com',
+  email: '--coming soon',
   instagramHandle: '@carcacii.video',
   instagramUrl: 'https://instagram.com/carcacii.video',
 }
