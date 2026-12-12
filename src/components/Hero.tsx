@@ -102,7 +102,7 @@ export function Hero({ locale }: HeroProps) {
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[#A855F7]/30 bg-[#111118]/90 px-3.5 py-1.5 backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#A855F7] shadow-[0_0_8px_#A855F7]" />
             <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#D8B4FE] uppercase">
-              24 FPS • DAVINCI RESOLVE STUDIO • COLOR &amp; VFX
+              4K 30/60 FPS • DAVINCI RESOLVE STUDIO • COLOR &amp; VFX
             </span>
           </div>
 
