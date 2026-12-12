@@ -1,35 +1,89 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Mail, X } from 'lucide-react'
 import { useState } from 'react'
-import { content } from '../data/content'
+import type { ContactInfo, Locale } from '../data/content'
 import { clearSpotlightCoords, updateSpotlightCoords } from './SpotlightCard'
 
 interface ContactFooterProps {
+  locale: Locale
+  contact: ContactInfo
   selectedPackage: string | null
   onClearPackage: () => void
 }
 
+const CONTACT_COPY: Record<
+  Locale,
+  {
+    eyebrow: string
+    heading: string
+    desc: string
+    selectedPkgLabel: string
+    clearPkgAria: string
+    sendEmail: string
+    copiedBtn: string
+    copiedToast: string
+    subjectWithPkg: (pkg: string) => string
+    subjectDefault: string
+    navAbout: string
+    navPackages: string
+    navContact: string
+  }
+> = {
+  it: {
+    eyebrow: '04 / Iniziamo un progetto',
+    heading: 'Pronto a far crescere i tuoi video?',
+    desc: 'Scrivimi per discutere del tuo prossimo progetto, ricevere un preventivo rapido o impostare una collaborazione continuativa.',
+    selectedPkgLabel: 'Pacchetto selezionato:',
+    clearPkgAria: 'Rimuovi pacchetto selezionato',
+    sendEmail: 'Invia una Email',
+    copiedBtn: 'Copiata',
+    copiedToast: 'Email copiata!',
+    subjectWithPkg: (pkg) => `Richiesta informazioni: ${pkg}`,
+    subjectDefault: 'Richiesta collaborazione Video Editing',
+    navAbout: 'Chi Sono',
+    navPackages: 'Pacchetti',
+    navContact: 'Contatti',
+  },
+  en: {
+    eyebrow: '04 / Start a project',
+    heading: 'Ready to level up your videos?',
+    desc: 'Reach out to discuss your next project, get a quick quote, or set up an ongoing collaboration.',
+    selectedPkgLabel: 'Selected package:',
+    clearPkgAria: 'Clear selected package',
+    sendEmail: 'Send an Email',
+    copiedBtn: 'Copied',
+    copiedToast: 'Email copied!',
+    subjectWithPkg: (pkg) => `Inquiry: ${pkg}`,
+    subjectDefault: 'Video Editing Collaboration Inquiry',
+    navAbout: 'About',
+    navPackages: 'Packages',
+    navContact: 'Contact',
+  },
+}
+
 export function ContactFooter({
+  locale,
+  contact,
   selectedPackage,
   onClearPackage,
 }: ContactFooterProps) {
   const [copied, setCopied] = useState(false)
+  const copy = CONTACT_COPY[locale]
 
   const hasValidEmail =
-    content.contact.email !== 'coming soon' &&
-    content.contact.email.includes('@')
+    contact.email !== 'coming soon' && contact.email.includes('@')
 
   const mailtoSubject = selectedPackage
-    ? `Richiesta informazioni: ${selectedPackage}`
-    : 'Richiesta collaborazione Video Editing'
+    ? copy.subjectWithPkg(selectedPackage)
+    : copy.subjectDefault
 
-  const mailtoHref = `mailto:${content.contact.email}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${contact.email}?subject=${encodeURIComponent(
     mailtoSubject,
   )}`
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(content.contact.email)
+      await navigator.clipboard.writeText(contact.email)
       setCopied(true)
       setTimeout(() => setCopied(false), 2400)
     } catch {
@@ -60,14 +114,13 @@ export function ContactFooter({
 
           <div className="relative z-10">
             <span className="inline-block font-mono text-xs font-semibold tracking-[0.2em] text-[#A855F7] uppercase">
-              04 / Iniziamo un progetto
+              {copy.eyebrow}
             </span>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Pronto a far crescere i tuoi video?
+              {copy.heading}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-              Scrivimi per discutere del tuo prossimo progetto, ricevere un
-              preventivo rapido o impostare una collaborazione continuativa.
+              {copy.desc}
             </p>
 
             {/* Selected Package Badge */}
@@ -81,7 +134,7 @@ export function ContactFooter({
                   className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#A855F7]/45 bg-[#A855F7]/15 px-4 py-1.5 text-xs font-medium text-[#E9D5FF]"
                 >
                   <span>
-                    Pacchetto selezionato:{' '}
+                    {copy.selectedPkgLabel}{' '}
                     <strong className="font-semibold text-white">
                       {selectedPackage}
                     </strong>
@@ -89,7 +142,7 @@ export function ContactFooter({
                   <button
                     type="button"
                     onClick={onClearPackage}
-                    aria-label="Rimuovi pacchetto selezionato"
+                    aria-label={copy.clearPkgAria}
                     className="rounded-full p-0.5 text-zinc-300 transition hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -107,7 +160,7 @@ export function ContactFooter({
                     className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
                   >
                     <Mail className="h-4 w-4" />
-                    Invia una Email
+                    {copy.sendEmail}
                   </a>
 
                   <button
@@ -118,12 +171,12 @@ export function ContactFooter({
                     {copied ? (
                       <>
                         <Check className="h-4 w-4 text-[#A855F7]" />
-                        Copiata
+                        {copy.copiedBtn}
                       </>
                     ) : (
                       <>
                         <Copy className="h-4 w-4" />
-                        {content.contact.email}
+                        {contact.email}
                       </>
                     )}
                   </button>
@@ -134,12 +187,12 @@ export function ContactFooter({
                   className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-sm font-medium text-zinc-400 sm:w-auto"
                 >
                   <Mail className="h-4 w-4 text-zinc-500" />
-                  <span>Email: {content.contact.email}</span>
+                  <span>Email: {contact.email}</span>
                 </div>
               )}
 
               <a
-                href={content.contact.instagramUrl}
+                href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-[#A855F7] hover:bg-[#A855F7]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
@@ -158,7 +211,7 @@ export function ContactFooter({
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                 </svg>
-                {content.contact.instagramHandle}
+                {contact.instagramHandle}
               </a>
             </div>
           </div>
@@ -174,13 +227,13 @@ export function ContactFooter({
               Portfolio
             </a>
             <a href="#chi-sono" className="transition hover:text-white">
-              Chi Sono
+              {copy.navAbout}
             </a>
             <a href="#pacchetti" className="transition hover:text-white">
-              Pacchetti
+              {copy.navPackages}
             </a>
             <a href="#contatti" className="transition hover:text-white">
-              Contatti
+              {copy.navContact}
             </a>
           </nav>
         </div>
@@ -197,7 +250,7 @@ export function ContactFooter({
             className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#A855F7]/50 bg-[#111118] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(168,85,247,0.3)]"
           >
             <Check className="h-4 w-4 text-[#A855F7]" />
-            Email copiata!
+            {copy.copiedToast}
           </motion.div>
         )}
       </AnimatePresence>

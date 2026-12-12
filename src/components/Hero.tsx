@@ -1,6 +1,53 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Film } from 'lucide-react'
+import type { Locale } from '../data/content'
+
+interface HeroProps {
+  locale: Locale
+}
+
+const HERO_COPY: Record<
+  Locale,
+  {
+    titleLead: string
+    titleHighlight: string
+    descBefore: string
+    descAfter: string
+    primaryCta: string
+    secondaryCta: string
+    pillars: { tag: string; label: string }[]
+  }
+> = {
+  it: {
+    titleLead: 'Taglio cinematografico,',
+    titleHighlight: 'ritmo chirurgico',
+    descBefore: 'Post-produzione e storytelling ad alta retention in',
+    descAfter:
+      ': hook calibrati al frame, sound design stratificato e color grading su misura per creator e brand.',
+    primaryCta: 'Guarda i Lavori',
+    secondaryCta: 'Scopri i Pacchetti',
+    pillars: [
+      { tag: '01 / Pacing', label: 'Hook in 3 secondi' },
+      { tag: '02 / Grade', label: 'Color 10-bit Resolve' },
+      { tag: '03 / Audio', label: 'Sound Design SFX' },
+    ],
+  },
+  en: {
+    titleLead: 'Cinematic cut,',
+    titleHighlight: 'surgical pacing',
+    descBefore: 'High-retention post-production and storytelling in',
+    descAfter:
+      ': frame-accurate hooks, layered sound design, and tailored color grading for creators and brands.',
+    primaryCta: 'Watch My Work',
+    secondaryCta: 'Explore Packages',
+    pillars: [
+      { tag: '01 / Pacing', label: '3-Second Hook' },
+      { tag: '02 / Grade', label: '10-bit Resolve Color' },
+      { tag: '03 / Audio', label: 'SFX Sound Design' },
+    ],
+  },
+}
 
 const INITIAL_FRAMES = 14 * 24 + 11 // 00:00:14:11
 
@@ -32,8 +79,9 @@ function LiveTimecode() {
   )
 }
 
-export function Hero() {
+export function Hero({ locale }: HeroProps) {
   const [videoError, setVideoError] = useState(false)
+  const copy = HERO_COPY[locale]
 
   return (
     <section className="relative overflow-hidden border-b border-white/[0.06] bg-[#07070A] px-6 py-16 sm:py-24 lg:py-28">
@@ -59,20 +107,19 @@ export function Hero() {
           </div>
 
           <h1 className="mt-7 text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl xl:text-[4.25rem]">
-            Taglio cinematografico,{' '}
+            {copy.titleLead}{' '}
             <span className="bg-gradient-to-r from-[#C084FC] via-[#A855F7] to-[#7C3AED] bg-clip-text text-transparent">
-              ritmo chirurgico
+              {copy.titleHighlight}
             </span>
             .
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
-            Post-produzione e storytelling ad alta retention in{' '}
+            {copy.descBefore}{' '}
             <span className="font-semibold text-[#F5F5F7]">
               DaVinci Resolve Studio
             </span>
-            : hook calibrati al frame, sound design stratificato e color grading
-            su misura per creator e brand.
+            {copy.descAfter}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -80,7 +127,7 @@ export function Hero() {
               href="#portfolio"
               className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_30px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-[0.98]"
             >
-              Guarda i Lavori
+              {copy.primaryCta}
               <ArrowRight className="h-4 w-4" />
             </a>
 
@@ -88,35 +135,21 @@ export function Hero() {
               href="#pacchetti"
               className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#111118]/90 px-6 py-3.5 text-sm font-semibold text-[#F5F5F7] transition hover:border-[#A855F7]/60 hover:bg-[#161621] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-[0.98]"
             >
-              Scopri i Pacchetti
+              {copy.secondaryCta}
             </a>
           </div>
 
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-white/[0.07] pt-6">
-            <div>
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[#A855F7] uppercase">
-                01 / Pacing
+            {copy.pillars.map((pillar) => (
+              <div key={pillar.tag}>
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#A855F7] uppercase">
+                  {pillar.tag}
+                </div>
+                <p className="mt-1 text-xs font-medium text-zinc-300">
+                  {pillar.label}
+                </p>
               </div>
-              <p className="mt-1 text-xs font-medium text-zinc-300">
-                Hook in 3 secondi
-              </p>
-            </div>
-            <div>
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[#A855F7] uppercase">
-                02 / Grade
-              </div>
-              <p className="mt-1 text-xs font-medium text-zinc-300">
-                Color 10-bit Resolve
-              </p>
-            </div>
-            <div>
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[#A855F7] uppercase">
-                03 / Audio
-              </div>
-              <p className="mt-1 text-xs font-medium text-zinc-300">
-                Sound Design SFX
-              </p>
-            </div>
+            ))}
           </div>
         </motion.div>
 

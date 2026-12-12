@@ -8,12 +8,64 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { content, type ReelItem } from '../data/content'
+import type { Locale, ReelItem } from '../data/content'
 import { clearSpotlightCoords, updateSpotlightCoords } from './SpotlightCard'
+
+const PORTFOLIO_COPY: Record<
+  Locale,
+  {
+    openPrefix: string
+    previewLabel: string
+    watchWithAudio: string
+    sectionDesc: string
+    closeModal: string
+    videoNotLoaded: string
+    softwareUsed: string
+    prevAria: string
+    prevLabel: string
+    nextAria: string
+    nextLabel: string
+    modalHint: string
+  }
+> = {
+  it: {
+    openPrefix: 'Apri',
+    previewLabel: 'Anteprima Reel',
+    watchWithAudio: 'Guarda con audio',
+    sectionDesc:
+      "Passa il mouse per l'anteprima rapida o clicca su un progetto per aprire il player cinematografico con audio completo.",
+    closeModal: 'Chiudi modale',
+    videoNotLoaded: 'Video non ancora caricato',
+    softwareUsed: 'Software utilizzati',
+    prevAria: 'Reel precedente',
+    prevLabel: 'Precedente',
+    nextAria: 'Reel successivo',
+    nextLabel: 'Successivo',
+    modalHint:
+      'Premi ESC o clicca fuori per chiudere • Frecce ← → per navigare',
+  },
+  en: {
+    openPrefix: 'Open',
+    previewLabel: 'Reel Preview',
+    watchWithAudio: 'Watch with audio',
+    sectionDesc:
+      'Hover for a quick preview or click a project to open the cinematic player with full audio.',
+    closeModal: 'Close modal',
+    videoNotLoaded: 'Video not uploaded yet',
+    softwareUsed: 'Software used',
+    prevAria: 'Previous reel',
+    prevLabel: 'Previous',
+    nextAria: 'Next reel',
+    nextLabel: 'Next',
+    modalHint:
+      'Press ESC or click outside to close • Use ← → arrows to navigate',
+  },
+}
 
 function ReelCard({
   reel,
   index,
+  copy,
   preloadMetadata,
   registerVideo,
   onPreviewStart,
@@ -21,6 +73,7 @@ function ReelCard({
 }: {
   reel: ReelItem
   index: number
+  copy: (typeof PORTFOLIO_COPY)[Locale]
   preloadMetadata: boolean
   registerVideo: (id: string, el: HTMLVideoElement | null) => void
   onPreviewStart: (id: string) => void
@@ -102,7 +155,7 @@ function ReelCard({
       }}
       tabIndex={0}
       role="button"
-      aria-label={`Apri ${reel.title}`}
+      aria-label={`${copy.openPrefix} ${reel.title}`}
       className="spotlight-card group relative aspect-[9/16] cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#111118] transition-all duration-300 hover:border-[#A855F7]/50 hover:shadow-[0_0_36px_rgba(168,85,247,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-[0.99]"
     >
       {!hasError ? (
@@ -124,7 +177,7 @@ function ReelCard({
             <Play className="ml-1 h-7 w-7 fill-current" />
           </div>
           <span className="text-xs font-medium tracking-widest text-[#A855F7]/80 uppercase">
-            Anteprima Reel
+            {copy.previewLabel}
           </span>
         </div>
       )}
@@ -164,7 +217,7 @@ function ReelCard({
       <div className="absolute inset-x-0 bottom-0 z-10 p-5">
         <div className="mb-2.5 hidden items-center gap-1.5 rounded-full border border-[#A855F7]/60 bg-black/80 px-3 py-1 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md [@media(hover:none),(pointer:coarse)]:inline-flex">
           <Volume2 className="h-3.5 w-3.5 text-[#C084FC]" />
-          <span>Guarda con audio</span>
+          <span>{copy.watchWithAudio}</span>
         </div>
         <h3 className="text-lg font-bold tracking-tight text-white">
           {reel.title}
@@ -177,7 +230,14 @@ function ReelCard({
   )
 }
 
-export function Portfolio() {
+export function Portfolio({
+  locale,
+  reels,
+}: {
+  locale: Locale
+  reels: ReelItem[]
+}) {
+  const copy = PORTFOLIO_COPY[locale]
   const sectionRef = useRef<HTMLElement | null>(null)
   const videoMapRef = useRef<Map<string, HTMLVideoElement>>(new Map())
   const [isSectionInView, setIsSectionInView] = useState(
@@ -187,7 +247,7 @@ export function Portfolio() {
   const [modalVideoError, setModalVideoError] = useState(false)
 
   const selectedReel =
-    selectedIndex !== null ? content.reels[selectedIndex] : null
+    selectedIndex !== null ? reels[selectedIndex] : null
 
   const registerVideo = useCallback(
     (id: string, el: HTMLVideoElement | null) => {
@@ -223,17 +283,15 @@ export function Portfolio() {
 
   const showPrev = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null
-        ? null
-        : (prev - 1 + content.reels.length) % content.reels.length,
+      prev === null ? null : (prev - 1 + reels.length) % reels.length,
     )
-  }, [])
+  }, [reels.length])
 
   const showNext = useCallback(() => {
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev + 1) % content.reels.length,
+      prev === null ? null : (prev + 1) % reels.length,
     )
-  }, [])
+  }, [reels.length])
 
   useEffect(() => {
     if (isSectionInView) return
@@ -306,17 +364,17 @@ export function Portfolio() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#A1A1AA]">
-            Passa il mouse per l&apos;anteprima rapida o clicca su un progetto
-            per aprire il player cinematografico con audio completo.
+            {copy.sectionDesc}
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {content.reels.map((reel, index) => (
+          {reels.map((reel, index) => (
             <ReelCard
               key={reel.id}
               reel={reel}
               index={index}
+              copy={copy}
               preloadMetadata={isSectionInView}
               registerVideo={registerVideo}
               onPreviewStart={pauseOtherPreviews}
@@ -350,7 +408,7 @@ export function Portfolio() {
               <button
                 type="button"
                 onClick={closeModal}
-                aria-label="Chiudi modale"
+                aria-label={copy.closeModal}
                 className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/60 text-zinc-300 transition hover:border-[#A855F7] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] active:scale-95"
               >
                 <X className="h-4 w-4" />
@@ -375,7 +433,7 @@ export function Portfolio() {
                       <Play className="ml-0.5 h-6 w-6 fill-current" />
                     </div>
                     <p className="text-sm font-medium text-white">
-                      Video non ancora caricato
+                      {copy.videoNotLoaded}
                     </p>
                     <p className="mt-1 text-xs text-zinc-400">
                       {selectedReel.videoSrc}
@@ -402,7 +460,7 @@ export function Portfolio() {
 
                   <div className="mt-6">
                     <h4 className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
-                      Software utilizzati
+                      {copy.softwareUsed}
                     </h4>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {selectedReel.software.map((tool) => (
@@ -422,28 +480,27 @@ export function Portfolio() {
                     <button
                       type="button"
                       onClick={showPrev}
-                      aria-label="Reel precedente"
+                      aria-label={copy.prevAria}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#A855F7] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] active:scale-[0.97]"
                     >
                       <ChevronLeft className="h-4 w-4" />
-                      <span>Precedente</span>
+                      <span>{copy.prevLabel}</span>
                     </button>
                     <span className="font-mono text-xs font-medium text-zinc-400 tabular-nums">
-                      {selectedIndex + 1} / {content.reels.length}
+                      {selectedIndex + 1} / {reels.length}
                     </span>
                     <button
                       type="button"
                       onClick={showNext}
-                      aria-label="Reel successivo"
+                      aria-label={copy.nextAria}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-[#A855F7] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] active:scale-[0.97]"
                     >
-                      <span>Successivo</span>
+                      <span>{copy.nextLabel}</span>
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
                   <p className="text-xs text-zinc-500">
-                    Premi ESC o clicca fuori per chiudere • Frecce ← → per
-                    navigare
+                    {copy.modalHint}
                   </p>
                 </div>
               </div>

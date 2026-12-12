@@ -6,10 +6,35 @@ import { Navbar } from './components/Navbar'
 import { NotFound } from './components/NotFound'
 import { Packages } from './components/Packages'
 import { Portfolio } from './components/Portfolio'
+import { CONTENT_BY_LOCALE, type Locale } from './data/content'
+
+const LOCALE_STORAGE_KEY = 'locale'
+
+function getInitialLocale(): Locale {
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY)
+    if (stored === 'it' || stored === 'en') {
+      return stored
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'it'
+}
 
 export function App() {
+  const [locale, setLocale] = useState<Locale>(getInitialLocale)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [pathname, setPathname] = useState(() => window.location.pathname)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [locale])
 
   useEffect(() => {
     const handlePopState = () => setPathname(window.location.pathname)
@@ -23,20 +48,36 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const currentContent = CONTENT_BY_LOCALE[locale]
+
   return (
     <div className="relative min-h-screen bg-[#07070A] text-[#F5F5F7]">
       <div aria-hidden="true" className="film-grain" />
       {pathname !== '/' ? (
-        <NotFound onGoHome={handleGoHome} />
+        <NotFound locale={locale} onGoHome={handleGoHome} />
       ) : (
         <>
-          <Navbar />
+          <Navbar
+            brand={currentContent.brand}
+            locale={locale}
+            onLocaleChange={setLocale}
+          />
           <main>
-            <Hero />
-            <Portfolio />
-            <AboutAndClients />
-            <Packages onSelectPackage={setSelectedPackage} />
+            <Hero locale={locale} />
+            <Portfolio locale={locale} reels={currentContent.reels} />
+            <AboutAndClients
+              locale={locale}
+              about={currentContent.about}
+              collaborations={currentContent.collaborations}
+            />
+            <Packages
+              locale={locale}
+              packages={currentContent.packages}
+              onSelectPackage={setSelectedPackage}
+            />
             <ContactFooter
+              locale={locale}
+              contact={currentContent.contact}
               selectedPackage={selectedPackage}
               onClearPackage={() => setSelectedPackage(null)}
             />
