@@ -40,6 +40,8 @@ export interface ContactInfo {
   email: string
   instagramHandle: string
   instagramUrl: string
+  whatsappNumber: string
+  whatsappUrl: string
 }
 
 export interface SiteContent {

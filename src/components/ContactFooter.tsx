@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Copy, Mail, X } from 'lucide-react'
+import { Check, Copy, Mail, MessageCircle, X } from 'lucide-react'
 import { useState } from 'react'
 import type { ContactInfo, Locale } from '../data/content'
 import { clearSpotlightCoords, updateSpotlightCoords } from './SpotlightCard'
@@ -24,6 +24,7 @@ const CONTACT_COPY: Record<
     copiedToast: string
     subjectWithPkg: (pkg: string) => string
     subjectDefault: string
+    whatsappWithPkg: (pkg: string) => string
     navAbout: string
     navPackages: string
     navContact: string
@@ -40,6 +41,8 @@ const CONTACT_COPY: Record<
     copiedToast: 'Email copiata!',
     subjectWithPkg: (pkg) => `Richiesta informazioni: ${pkg}`,
     subjectDefault: 'Richiesta collaborazione Video Editing',
+    whatsappWithPkg: (pkg) =>
+      `Ciao Giovanni! Ti contatto dal tuo portfolio per informazioni sul pacchetto: ${pkg}`,
     navAbout: 'Chi Sono',
     navPackages: 'Pacchetti',
     navContact: 'Contatti',
@@ -55,6 +58,8 @@ const CONTACT_COPY: Record<
     copiedToast: 'Email copied!',
     subjectWithPkg: (pkg) => `Inquiry: ${pkg}`,
     subjectDefault: 'Video Editing Collaboration Inquiry',
+    whatsappWithPkg: (pkg) =>
+      `Hi Giovanni! I'm reaching out from your portfolio regarding the package: ${pkg}`,
     navAbout: 'About',
     navPackages: 'Packages',
     navContact: 'Contact',
@@ -80,6 +85,12 @@ export function ContactFooter({
   const mailtoHref = `mailto:${contact.email}?subject=${encodeURIComponent(
     mailtoSubject,
   )}`
+
+  const whatsappHref = selectedPackage
+    ? `${contact.whatsappUrl}?text=${encodeURIComponent(
+        copy.whatsappWithPkg(selectedPackage),
+      )}`
+    : contact.whatsappUrl
 
   const handleCopyEmail = async () => {
     try {
@@ -153,6 +164,16 @@ export function ContactFooter({
 
             {/* Primary Actions */}
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111118] active:scale-[0.98] sm:w-auto"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>WhatsApp · {contact.whatsappNumber}</span>
+              </a>
+
               {hasValidEmail ? (
                 <>
                   <a

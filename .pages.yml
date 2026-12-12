@@ -30,6 +30,14 @@ content:
             label: URL Instagram
             type: string
             required: true
+          - name: whatsappNumber
+            label: Numero WhatsApp
+            type: string
+            required: true
+          - name: whatsappUrl
+            label: URL WhatsApp
+            type: string
+            required: true
 
       - name: reels
         label: Portfolio Reels
@@ -189,6 +197,14 @@ content:
             required: true
           - name: instagramUrl
             label: URL Instagram
+            type: string
+            required: true
+          - name: whatsappNumber
+            label: Numero WhatsApp
+            type: string
+            required: true
+          - name: whatsappUrl
+            label: URL WhatsApp
             type: string
             required: true
 
