@@ -1,8 +1,22 @@
 {
+  "redirects": [
+    {
+      "source": "/adminpanel",
+      "destination": "https://app.pagescms.org/giovannicarcaci/portfolio",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [
+      "redirects": [
+    {
+      "source": "/adminpanel",
+      "destination": "https://app.pagescms.org/giovannicarcaci/portfolio",
+      "permanent": false
+    }
+  ],
+  "headers": [
         {
           "key": "X-Frame-Options",
           "value": "DENY"
