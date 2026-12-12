@@ -49,16 +49,18 @@ function LocaleToggle({
   locale,
   onLocaleChange,
   ariaLabel,
+  className = '',
 }: {
   locale: Locale
   onLocaleChange: (locale: Locale) => void
   ariaLabel: string
+  className?: string
 }) {
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-center rounded-lg border border-white/10 bg-[#111118] p-0.5"
+      className={`inline-flex items-center rounded-lg border border-white/10 bg-[#111118] p-0.5 ${className}`}
     >
       {LOCALES.map((item, idx) => {
         const isActive = locale === item
@@ -140,15 +142,23 @@ export function Navbar({ brand, locale, onLocaleChange }: NavbarProps) {
           </a>
         </nav>
 
-        <button
-          type="button"
-          aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#111118] p-2 text-[#F5F5F7] transition hover:border-[#A855F7]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-95 md:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2.5 md:hidden">
+          <LocaleToggle
+            locale={locale}
+            onLocaleChange={onLocaleChange}
+            ariaLabel={copy.langLabel}
+            className="min-h-[36px]"
+          />
+          <button
+            type="button"
+            aria-label={mobileOpen ? copy.closeMenu : copy.openMenu}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#111118] p-2 text-[#F5F5F7] transition hover:border-[#A855F7]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-95"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -174,16 +184,6 @@ export function Navbar({ brand, locale, onLocaleChange }: NavbarProps) {
                   <span>{link.label}</span>
                 </a>
               ))}
-              <div className="flex items-center justify-between px-2 py-2">
-                <span className="font-mono text-[11px] tracking-wider text-[#A1A1AA] uppercase">
-                  {copy.langLabel}
-                </span>
-                <LocaleToggle
-                  locale={locale}
-                  onLocaleChange={onLocaleChange}
-                  ariaLabel={copy.langLabel}
-                />
-              </div>
               <a
                 href="#contatti"
                 onClick={() => setMobileOpen(false)}
