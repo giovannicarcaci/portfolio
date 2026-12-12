@@ -1,5 +1,44 @@
 {
   "brand": "Giovanni Carcaci",
+  "contact": {
+    "email": "coming soon",
+    "instagramHandle": "@carcacii.video",
+    "instagramUrl": "https://instagram.com/carcacii.video"
+  },
+  "reels": [
+    {
+      "id": "reel-1",
+      "title": "Toyota GT86 — Fast Cinematic",
+      "category": "Automotive / Reels",
+      "videoSrc": "/videos/reel-1.mp4",
+      "software": [
+        "DaVinci Resolve Studio"
+      ],
+      "description": "Speed ramp calibrati al frame, sound design stratificato su motore e scarico e color grading notturno in DaVinci Resolve Studio per massimizzare l’impatto visivo."
+    },
+    {
+      "id": "reel-2",
+      "title": "NoiStudiamo.it — Promo Launch",
+      "category": "EdTech / Promo",
+      "videoSrc": "/videos/reel-2.mp4",
+      "software": [
+        "CapCut Pro",
+        "DaVinci Resolve Studio"
+      ],
+      "description": "Apertura in aula universitaria, hook parlato nei primi 3 secondi, ritmo serrato e sottotitoli dinamici progettati per bloccare lo scroll e convertire."
+    },
+    {
+      "id": "reel-3",
+      "title": "NoiStudiamo.it — Brand Campaign",
+      "category": "Commercial / Reels",
+      "videoSrc": "/videos/reel-3.mp4",
+      "software": [
+        "DaVinci Resolve Studio",
+        "CapCut Pro"
+      ],
+      "description": "Storytelling moderno, transizioni fluide e pulizia visiva calibrata per sostenere la retention dal primo frame fino alla call to action finale."
+    }
+  ],
   "about": {
     "title": "Chi Sono",
     "headline": "Video Editor & Software Developer (Studente di Informatica)",
@@ -41,38 +80,13 @@
       }
     ]
   },
-  "reels": [
-    {
-      "id": "reel-1",
-      "title": "Toyota GT86 — Fast Cinematic",
-      "category": "Automotive / Reels",
-      "description": "Speed ramp calibrati al frame, sound design stratificato su motore e scarico e color grading notturno in DaVinci Resolve Studio per massimizzare l’impatto visivo.",
-      "videoSrc": "/videos/reel-1.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
-    },
-    {
-      "id": "reel-2",
-      "title": "NoiStudiamo.it — Promo Launch",
-      "category": "EdTech / Promo",
-      "description": "Apertura in aula universitaria, hook parlato nei primi 3 secondi, ritmo serrato e sottotitoli dinamici progettati per bloccare lo scroll e convertire.",
-      "videoSrc": "/videos/reel-2.mp4",
-      "software": ["CapCut Pro", "DaVinci Resolve Studio"]
-    },
-    {
-      "id": "reel-3",
-      "title": "NoiStudiamo.it — Brand Campaign",
-      "category": "Commercial / Reels",
-      "description": "Storytelling moderno, transizioni fluide e pulizia visiva calibrata per sostenere la retention dal primo frame fino alla call to action finale.",
-      "videoSrc": "/videos/reel-3.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
-    }
-  ],
   "packages": [
     {
       "id": "pkg-1",
       "name": "01. Short-Form & Reels",
       "subtitle": "Per creator, brand e pagine che vogliono fermare lo scroll su Reels, TikTok e Shorts.",
       "price": "Su richiesta",
+      "featured": false,
       "features": [
         "Hook visivo e sonoro calibrato sui primi 3 secondi",
         "Tagli serrati, pattern interrupt e pacing ad alta retention",
@@ -100,6 +114,7 @@
       "name": "03. Commercial & Custom",
       "subtitle": "Per aziende, lanci prodotto e campagne adv che richiedono qualità da spot.",
       "price": "Su richiesta",
+      "featured": false,
       "features": [
         "Post-produzione completa con adattamento 16:9, 9:16 e 1:1",
         "Compositing, clean-up e VFX mirati in DaVinci Fusion",
@@ -108,10 +123,5 @@
         "Canale diretto, roadmap chiara e supporto prioritario"
       ]
     }
-  ],
-  "contact": {
-    "email": "coming soon",
-    "instagramHandle": "@carcacii.video",
-    "instagramUrl": "https://instagram.com/carcacii.video"
-  }
+  ]
 }
