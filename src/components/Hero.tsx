@@ -25,7 +25,7 @@ const HERO_COPY: Record<
     descBefore: 'Post-produzione e storytelling ad alta retention in',
     descAfter:
       ': hook calibrati al frame, sound design stratificato e color grading su misura per creator e brand.',
-    primaryCta: 'Guarda i Lavori',
+    primaryCta: 'I Miei Lavori',
     secondaryCta: 'Scopri i Pacchetti',
     pillars: [
       { tag: '01 / Pacing', label: 'Hook in 3 secondi' },
@@ -39,7 +39,7 @@ const HERO_COPY: Record<
     descBefore: 'High-retention post-production and storytelling in',
     descAfter:
       ': frame-accurate hooks, layered sound design, and tailored color grading for creators and brands.',
-    primaryCta: 'Watch My Work',
+    primaryCta: 'My Works',
     secondaryCta: 'Explore Packages',
     pillars: [
       { tag: '01 / Pacing', label: '3-Second Hook' },
