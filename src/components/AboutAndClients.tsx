@@ -8,8 +8,47 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react'
-import { content, type Collaboration } from '../data/content'
+import type { Collaboration, Locale, SiteContent } from '../data/content'
 import { SpotlightCard } from './SpotlightCard'
+
+const ABOUT_COPY: Record<
+  Locale,
+  {
+    sectionHeading: string
+    sectionDesc: string
+    devBadge: string
+    techStack: string
+    primary: string
+    active: string
+    pipelineTitle: string
+    pipelineDesc: string
+  }
+> = {
+  it: {
+    sectionHeading: 'Occhio creativo, rigore ingegneristico.',
+    sectionDesc:
+      'Unisco sensibilità cinematografica e metodo da Software Developer per trasformare girato grezzo in montaggi ad alta precisione.',
+    devBadge: 'Software Developer (Informatica)',
+    techStack: 'Stack Tecnico',
+    primary: 'Primary',
+    active: 'ACTIVE',
+    pipelineTitle: 'Consegne puntuali, zero improvvisazione.',
+    pipelineDesc:
+      'Versioning ordinato, revisioni rapide e master ottimizzati per ogni piattaforma (9:16, 16:9, 1:1).',
+  },
+  en: {
+    sectionHeading: 'Creative eye, engineering rigor.',
+    sectionDesc:
+      'I combine cinematic sensibility with a Software Developer mindset to turn raw footage into high-precision edits.',
+    devBadge: 'Software Developer (CS)',
+    techStack: 'Tech Stack',
+    primary: 'Primary',
+    active: 'ACTIVE',
+    pipelineTitle: 'On-time delivery, zero guesswork.',
+    pipelineDesc:
+      'Clean versioning, fast revisions, and masters optimized for every platform (9:16, 16:9, 1:1).',
+  },
+}
 
 function CollaborationBadge({ item }: { item: Collaboration }) {
   const [imgError, setImgError] = useState(false)
@@ -114,8 +153,16 @@ function DaVinciMiniTimeline() {
   )
 }
 
-export function AboutAndClients() {
-  const { about, collaborations } = content
+export function AboutAndClients({
+  locale,
+  about,
+  collaborations,
+}: {
+  locale: Locale
+  about: SiteContent['about']
+  collaborations: SiteContent['collaborations']
+}) {
+  const copy = ABOUT_COPY[locale]
   const visibleCollaborations = collaborations.items.filter(
     (item) => item.visible,
   )
@@ -140,12 +187,11 @@ export function AboutAndClients() {
               02 / {about.title}
             </span>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Occhio creativo, rigore ingegneristico.
+              {copy.sectionHeading}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#A1A1AA]">
-            Unisco sensibilità cinematografica e metodo da Software Developer per
-            trasformare girato grezzo in montaggi ad alta precisione.
+            {copy.sectionDesc}
           </p>
         </motion.div>
 
@@ -168,7 +214,7 @@ export function AboutAndClients() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-semibold text-zinc-200">
                     <Code2 className="h-3 w-3 text-[#A855F7]" />
-                    Software Developer (Informatica)
+                    {copy.devBadge}
                   </span>
                 </div>
 
@@ -208,7 +254,7 @@ export function AboutAndClients() {
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.16em] text-[#A1A1AA] uppercase">
                     <Layers className="h-4 w-4 text-[#A855F7]" />
-                    Stack Tecnico
+                    {copy.techStack}
                   </span>
                   <span className="font-mono text-[10px] text-zinc-500">
                     NLE SUITE
@@ -236,7 +282,7 @@ export function AboutAndClients() {
                         </span>
                         {sw.primary && (
                           <span className="rounded-full bg-[#7C3AED]/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#E9D5FF] uppercase">
-                            Primary
+                            {copy.primary}
                           </span>
                         )}
                       </div>
@@ -264,7 +310,8 @@ export function AboutAndClients() {
                       {collaborations.sectionTitle}
                     </span>
                     <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                      {String(visibleCollaborations.length).padStart(2, '0')} ACTIVE
+                      {String(visibleCollaborations.length).padStart(2, '0')}{' '}
+                      {copy.active}
                     </span>
                   </div>
 
@@ -295,11 +342,10 @@ export function AboutAndClients() {
                   Pipeline
                 </span>
                 <h3 className="mt-3 text-lg font-bold text-white">
-                  Consegne puntuali, zero improvvisazione.
+                  {copy.pipelineTitle}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">
-                  Versioning ordinato, revisioni rapide e master ottimizzati per
-                  ogni piattaforma (9:16, 16:9, 1:1).
+                  {copy.pipelineDesc}
                 </p>
               </div>
               <div className="relative z-10 mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4 font-mono text-[11px] text-zinc-300">

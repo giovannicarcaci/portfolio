@@ -1,62 +1,23 @@
 {
   "brand": "Giovanni Carcaci",
-  "contact": {
-    "email": "coming soon",
-    "instagramHandle": "@carcacii.video",
-    "instagramUrl": "https://instagram.com/carcacii.video"
-  },
-  "reels": [
-    {
-      "id": "reel-1",
-      "title": "Toyota GT86 — Fast Cinematic",
-      "category": "Automotive / Reels",
-      "videoSrc": "/videos/reel-1.mp4",
-      "software": [
-        "DaVinci Resolve Studio"
-      ],
-      "description": "Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio."
-    },
-    {
-      "id": "reel-2",
-      "title": "NoiStudiamo.it — Promo Launch",
-      "category": "EdTech / Promo",
-      "videoSrc": "/videos/reel-2.mp4",
-      "software": [
-        "CapCut Pro",
-        "DaVinci Resolve Studio"
-      ],
-      "description": "University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic subtitles built to stop the scroll."
-    },
-    {
-      "id": "reel-3",
-      "title": "NoiStudiamo.it — Brand Campaign",
-      "category": "Commercial / Reels",
-      "videoSrc": "/videos/reel-3.mp4",
-      "software": [
-        "DaVinci Resolve Studio",
-        "CapCut Pro"
-      ],
-      "description": "Modern storytelling, seamless transitions, and crisp visual polish engineered to maximize viewer retention."
-    }
-  ],
   "about": {
     "title": "About Me",
-    "headline": "Video Editor, Developer & Computer Science Student",
-    "bio": "I combine technical precision, narrative pacing, and color grading in DaVinci Resolve Studio and CapCut Pro to turn raw footage into high-retention content.",
+    "headline": "Video Editor & Software Developer (Computer Science Student)",
+    "bio": "I bring software engineering discipline into video post-production: structured pipelines, on-time delivery, and zero guesswork. I combine a cinematic eye with technical control in DaVinci Resolve Studio and CapCut Pro to craft solid edits from the first hook to the final frame.",
     "highlights": [
-      "High-retention editing for Reels, TikTok, and YouTube",
-      "Cinematic color grading & layered sound design",
-      "Technical mindset as a Developer and CS student"
+      "Creative eye + Software Developer mindset",
+      "Reliable delivery, clean workflow, zero delays",
+      "Proficient in DaVinci Resolve Studio and CapCut Pro"
     ],
     "software": [
       {
         "name": "DaVinci Resolve Studio",
-        "role": "Color Grading, Editing & Sound Design",
+        "role": "Color Grading, Editing, Fusion VFX & Sound Design",
         "primary": true
       },
       {
         "name": "CapCut Pro",
-        "role": "Short-Form, Motion & Subtitles",
+        "role": "Short-Form, Motion Captions & Dynamic Pacing",
         "primary": false
       }
     ]
@@ -80,48 +41,77 @@
       }
     ]
   },
+  "reels": [
+    {
+      "id": "reel-1",
+      "title": "Toyota GT86 — Fast Cinematic",
+      "category": "Automotive / Reels",
+      "description": "Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio for maximum visual impact.",
+      "videoSrc": "/videos/reel-1.mp4",
+      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
+    },
+    {
+      "id": "reel-2",
+      "title": "NoiStudiamo.it — Promo Launch",
+      "category": "EdTech / Promo",
+      "description": "University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic captions engineered to stop the scroll and convert.",
+      "videoSrc": "/videos/reel-2.mp4",
+      "software": ["CapCut Pro", "DaVinci Resolve Studio"]
+    },
+    {
+      "id": "reel-3",
+      "title": "NoiStudiamo.it — Brand Campaign",
+      "category": "Commercial / Reels",
+      "description": "Modern storytelling, seamless transitions, and crisp visual polish engineered to hold retention from the first frame to the final call to action.",
+      "videoSrc": "/videos/reel-3.mp4",
+      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
+    }
+  ],
   "packages": [
     {
       "id": "pkg-1",
-      "name": "01. Short-Form Pack",
-      "subtitle": "Ideal for high-impact Reels, TikTok, and YouTube Shorts.",
+      "name": "01. Short-Form & Reels",
+      "subtitle": "For creators, brands, and pages looking to stop the scroll on Reels, TikTok, and Shorts.",
       "price": "On request",
-      "featured": false,
       "features": [
-        "Dynamic high-retention editing",
-        "Animated subtitles & motion graphics",
-        "Dedicated sound design and SFX",
-        "Color correction matching your brand look",
-        "First 3-second hook optimization"
+        "Visual and audio hook calibrated to the first 3 seconds",
+        "Tight cuts, pattern interrupts, and high-retention pacing",
+        "Dynamic captions and mobile-readable micro-animations",
+        "Layered sound design (SFX, risers, hits) and voice cleanup",
+        "Color correction consistent with your profile identity"
       ]
     },
     {
       "id": "pkg-2",
       "name": "02. YouTube Long-Form",
-      "subtitle": "The complete format for creators and channels focused on growth.",
+      "subtitle": "For creators and educational or tech channels focused on watch time and organic growth.",
       "price": "On request",
       "featured": true,
       "features": [
-        "Structured storytelling & cinematic pacing",
-        "B-roll, info graphics, and custom animations",
-        "Professional color grading in DaVinci Resolve Studio",
-        "Full audio mixing and noise reduction",
-        "Revisions included until the final result is right"
+        "High-retention intro + chapter-structured storytelling",
+        "Targeted B-roll, explanatory graphics, and custom animations",
+        "Cinematic color grading in DaVinci Resolve Studio",
+        "Balanced audio mixing, noise reduction, and tailored music",
+        "Clean workflow with focused revisions and on-time delivery"
       ]
     },
     {
       "id": "pkg-3",
-      "name": "03. Brand & Commercial",
-      "subtitle": "Tailored post-production for brands, launches, and campaigns.",
+      "name": "03. Commercial & Custom",
+      "subtitle": "For companies, product launches, and ad campaigns requiring commercial-grade quality.",
       "price": "On request",
-      "featured": false,
       "features": [
-        "Multi-format editing (16:9, 9:16, 1:1)",
-        "VFX, compositing, and advanced clean-up",
-        "Dedicated cinematic color grading",
-        "High-quality master delivery for every platform",
-        "Priority support and shared workflow"
+        "Full post-production with 16:9, 9:16, and 1:1 aspect ratio adaptations",
+        "Compositing, clean-up, and targeted VFX in DaVinci Fusion",
+        "Dedicated look development and cinematic color grading",
+        "High-bitrate masters optimized for ads and social platforms",
+        "Direct communication, clear roadmap, and priority support"
       ]
     }
-  ]
+  ],
+  "contact": {
+    "email": "coming soon",
+    "instagramHandle": "@carcacii.video",
+    "instagramUrl": "https://instagram.com/carcacii.video"
+  }
 }

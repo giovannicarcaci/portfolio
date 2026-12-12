@@ -1,11 +1,38 @@
 import { motion } from 'framer-motion'
 import { ArrowLeft, Film } from 'lucide-react'
+import type { Locale } from '../data/content'
 
 interface NotFoundProps {
+  locale: Locale
   onGoHome: () => void
 }
 
-export function NotFound({ onGoHome }: NotFoundProps) {
+const NOT_FOUND_COPY: Record<
+  Locale,
+  {
+    badge: string
+    title: string
+    desc: string
+    cta: string
+  }
+> = {
+  it: {
+    badge: 'Errore 404 • Frame Mancante',
+    title: 'Questa scena non è nel montaggio finale.',
+    desc: 'La pagina che stai cercando non esiste o è stata spostata. Torna alla timeline principale per vedere i lavori e i pacchetti.',
+    cta: 'Torna alla Home',
+  },
+  en: {
+    badge: 'Error 404 • Missing Frame',
+    title: "This scene didn't make the final cut.",
+    desc: 'The page you are looking for does not exist or has been moved. Return to the main timeline to view works and packages.',
+    cta: 'Back to Home',
+  },
+}
+
+export function NotFound({ locale, onGoHome }: NotFoundProps) {
+  const copy = NOT_FOUND_COPY[locale]
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07070A] px-6 py-24 text-[#F5F5F7]">
       <div
@@ -21,7 +48,7 @@ export function NotFound({ onGoHome }: NotFoundProps) {
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/35 bg-[#111118]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#A855F7] uppercase">
           <Film className="h-3.5 w-3.5" />
-          Errore 404 • Frame Mancante
+          {copy.badge}
         </span>
 
         <h1 className="mt-7 bg-gradient-to-b from-white via-[#F5F5F7] to-[#A855F7] bg-clip-text text-7xl font-extrabold tracking-tighter text-transparent sm:text-8xl">
@@ -29,12 +56,11 @@ export function NotFound({ onGoHome }: NotFoundProps) {
         </h1>
 
         <p className="mt-4 text-lg font-semibold text-white sm:text-xl">
-          Questa scena non è nel montaggio finale.
+          {copy.title}
         </p>
 
         <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#A1A1AA]">
-          La pagina che stai cercando non esiste o è stata spostata. Torna alla
-          timeline principale per vedere i lavori e i pacchetti.
+          {copy.desc}
         </p>
 
         <a
@@ -46,7 +72,7 @@ export function NotFound({ onGoHome }: NotFoundProps) {
           className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(124,58,237,0.35)] transition hover:bg-[#A855F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070A] active:scale-[0.98]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Torna alla Home
+          {copy.cta}
         </a>
       </motion.div>
     </main>
