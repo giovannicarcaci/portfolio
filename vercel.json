@@ -2,7 +2,7 @@
   "redirects": [
     {
       "source": "/adminpanel",
-      "destination": "https://app.pagescms.org/giovannicarcaci/portfolio",
+      "destination": "https://app.pagescms.org/github/giovannicarcaci/portfolio/main",
       "permanent": false
     }
   ],
