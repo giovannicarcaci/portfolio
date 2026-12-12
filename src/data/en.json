@@ -1,5 +1,44 @@
 {
   "brand": "Giovanni Carcaci",
+  "contact": {
+    "email": "coming soon",
+    "instagramHandle": "@carcacii.video",
+    "instagramUrl": "https://instagram.com/carcacii.video"
+  },
+  "reels": [
+    {
+      "id": "reel-1",
+      "title": "Toyota GT86 — Fast Cinematic",
+      "category": "Automotive / Reels",
+      "videoSrc": "/videos/reel-1.mp4",
+      "software": [
+        "DaVinci Resolve Studio"
+      ],
+      "description": "Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio."
+    },
+    {
+      "id": "reel-2",
+      "title": "NoiStudiamo.it — Promo Launch",
+      "category": "EdTech / Promo",
+      "videoSrc": "/videos/reel-2.mp4",
+      "software": [
+        "CapCut Pro",
+        "DaVinci Resolve Studio"
+      ],
+      "description": "University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic subtitles built to stop the scroll."
+    },
+    {
+      "id": "reel-3",
+      "title": "NoiStudiamo.it — Brand Campaign",
+      "category": "Commercial / Reels",
+      "videoSrc": "/videos/reel-3.mp4",
+      "software": [
+        "DaVinci Resolve Studio",
+        "CapCut Pro"
+      ],
+      "description": "Modern storytelling, seamless transitions, and crisp visual polish engineered to maximize viewer retention."
+    }
+  ],
   "about": {
     "title": "About Me",
     "headline": "Video Editor, Developer & Computer Science Student",
@@ -41,38 +80,13 @@
       }
     ]
   },
-  "reels": [
-    {
-      "id": "reel-1",
-      "title": "Toyota GT86 — Fast Cinematic",
-      "category": "Automotive / Reels",
-      "description": "Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio.",
-      "videoSrc": "/videos/reel-1.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
-    },
-    {
-      "id": "reel-2",
-      "title": "NoiStudiamo.it — Promo Launch",
-      "category": "EdTech / Promo",
-      "description": "University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic subtitles built to stop the scroll.",
-      "videoSrc": "/videos/reel-2.mp4",
-      "software": ["CapCut Pro", "DaVinci Resolve Studio"]
-    },
-    {
-      "id": "reel-3",
-      "title": "NoiStudiamo.it — Brand Campaign",
-      "category": "Commercial / Reels",
-      "description": "Modern storytelling, seamless transitions, and crisp visual polish engineered to maximize viewer retention.",
-      "videoSrc": "/videos/reel-3.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
-    }
-  ],
   "packages": [
     {
       "id": "pkg-1",
       "name": "01. Short-Form Pack",
       "subtitle": "Ideal for high-impact Reels, TikTok, and YouTube Shorts.",
       "price": "On request",
+      "featured": false,
       "features": [
         "Dynamic high-retention editing",
         "Animated subtitles & motion graphics",
@@ -100,6 +114,7 @@
       "name": "03. Brand & Commercial",
       "subtitle": "Tailored post-production for brands, launches, and campaigns.",
       "price": "On request",
+      "featured": false,
       "features": [
         "Multi-format editing (16:9, 9:16, 1:1)",
         "VFX, compositing, and advanced clean-up",
@@ -108,10 +123,5 @@
         "Priority support and shared workflow"
       ]
     }
-  ],
-  "contact": {
-    "email": "coming soon",
-    "instagramHandle": "@carcacii.video",
-    "instagramUrl": "https://instagram.com/carcacii.video"
-  }
+  ]
 }
