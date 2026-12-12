@@ -1,0 +1,326 @@
+media:
+  input: public
+  output: /
+
+content:
+  - name: it
+    label: Contenuti Italiano
+    type: file
+    path: src/data/it.json
+    format: json
+    fields:
+      - name: brand
+        label: Nome Brand
+        type: string
+        required: true
+
+      - name: contact
+        label: Contatti
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+            required: true
+          - name: instagramHandle
+            label: Handle Instagram
+            type: string
+            required: true
+          - name: instagramUrl
+            label: URL Instagram
+            type: string
+            required: true
+
+      - name: reels
+        label: Portfolio Reels
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: title
+            label: Titolo
+            type: string
+            required: true
+          - name: category
+            label: Categoria
+            type: string
+            required: true
+          - name: videoSrc
+            label: Video (carica in public/videos)
+            type: file
+            required: true
+          - name: poster
+            label: Poster (opzionale)
+            type: image
+            required: false
+          - name: software
+            label: Software utilizzati
+            type: string
+            list: true
+          - name: description
+            label: Descrizione
+            type: text
+            required: true
+
+      - name: about
+        label: Chi Sono
+        type: object
+        fields:
+          - name: title
+            label: Titolo Sezione
+            type: string
+            required: true
+          - name: headline
+            label: Ruolo / Headline
+            type: string
+            required: true
+          - name: bio
+            label: Biografia
+            type: text
+            required: true
+          - name: highlights
+            label: Competenze / Punti di forza
+            type: string
+            list: true
+          - name: software
+            label: Software
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: Nome Software
+                type: string
+                required: true
+              - name: role
+                label: Ruolo / Specializzazione
+                type: string
+                required: true
+              - name: primary
+                label: Software Principale
+                type: boolean
+
+      - name: collaborations
+        label: Collaborazioni
+        type: object
+        fields:
+          - name: sectionTitle
+            label: Titolo Sezione
+            type: string
+            required: true
+          - name: items
+            label: Lista Collaborazioni
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: name
+                label: Nome
+                type: string
+                required: true
+              - name: role
+                label: Ruolo
+                type: string
+                required: false
+              - name: logoSrc
+                label: Logo (carica in public/logos)
+                type: image
+                required: true
+              - name: visible
+                label: Visibile
+                type: boolean
+
+      - name: packages
+        label: Pacchetti
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: name
+            label: Titolo Pacchetto
+            type: string
+            required: true
+          - name: subtitle
+            label: Target / Sottotitolo
+            type: text
+            required: true
+          - name: price
+            label: Prezzo
+            type: string
+            required: true
+          - name: featured
+            label: In evidenza
+            type: boolean
+          - name: features
+            label: Caratteristiche incluse
+            type: string
+            list: true
+
+  - name: en
+    label: Contenuti Inglese
+    type: file
+    path: src/data/en.json
+    format: json
+    fields:
+      - name: brand
+        label: Nome Brand
+        type: string
+        required: true
+
+      - name: contact
+        label: Contatti
+        type: object
+        fields:
+          - name: email
+            label: Email
+            type: string
+            required: true
+          - name: instagramHandle
+            label: Handle Instagram
+            type: string
+            required: true
+          - name: instagramUrl
+            label: URL Instagram
+            type: string
+            required: true
+
+      - name: reels
+        label: Portfolio Reels
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: title
+            label: Titolo
+            type: string
+            required: true
+          - name: category
+            label: Categoria
+            type: string
+            required: true
+          - name: videoSrc
+            label: Video (carica in public/videos)
+            type: file
+            required: true
+          - name: poster
+            label: Poster (opzionale)
+            type: image
+            required: false
+          - name: software
+            label: Software utilizzati
+            type: string
+            list: true
+          - name: description
+            label: Descrizione
+            type: text
+            required: true
+
+      - name: about
+        label: Chi Sono
+        type: object
+        fields:
+          - name: title
+            label: Titolo Sezione
+            type: string
+            required: true
+          - name: headline
+            label: Ruolo / Headline
+            type: string
+            required: true
+          - name: bio
+            label: Biografia
+            type: text
+            required: true
+          - name: highlights
+            label: Competenze / Punti di forza
+            type: string
+            list: true
+          - name: software
+            label: Software
+            type: object
+            list: true
+            fields:
+              - name: name
+                label: Nome Software
+                type: string
+                required: true
+              - name: role
+                label: Ruolo / Specializzazione
+                type: string
+                required: true
+              - name: primary
+                label: Software Principale
+                type: boolean
+
+      - name: collaborations
+        label: Collaborazioni
+        type: object
+        fields:
+          - name: sectionTitle
+            label: Titolo Sezione
+            type: string
+            required: true
+          - name: items
+            label: Lista Collaborazioni
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: name
+                label: Nome
+                type: string
+                required: true
+              - name: role
+                label: Ruolo
+                type: string
+                required: false
+              - name: logoSrc
+                label: Logo (carica in public/logos)
+                type: image
+                required: true
+              - name: visible
+                label: Visibile
+                type: boolean
+
+      - name: packages
+        label: Pacchetti
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID
+            type: string
+            required: true
+          - name: name
+            label: Titolo Pacchetto
+            type: string
+            required: true
+          - name: subtitle
+            label: Target / Sottotitolo
+            type: text
+            required: true
+          - name: price
+            label: Prezzo
+            type: string
+            required: true
+          - name: featured
+            label: In evidenza
+            type: boolean
+          - name: features
+            label: Caratteristiche incluse
+            type: string
+            list: true
