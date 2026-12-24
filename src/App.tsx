@@ -1,4 +1,10 @@
-import { MotionConfig, motion } from 'framer-motion'
+import {
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import Lenis from 'lenis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AboutSection } from './components/AboutSection'
@@ -12,8 +18,8 @@ import { GlassSideNav } from './components/GlassSideNav'
 import { MobileExperience } from './components/MobileExperience'
 import { Navbar } from './components/Navbar'
 import { NotFound } from './components/NotFound'
-import { CONTENT_BY_LOCALE } from './data/content'
-import { CINEMA_EASE } from './lib/motion'
+import { CONTENT_BY_LOCALE, type ContactInfo } from './data/content'
+import { CINEMA_SPRING } from './lib/motion'
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -33,62 +39,17 @@ function useIsDesktop(): boolean {
   return isDesktop
 }
 
-const STEP_EASING = (t: number) => 1 - Math.pow(1 - t, 4)
-const STEP_DURATION = 1.05
-const STEP_COOLDOWN_MS = 820
-const WHEEL_MIN_DELTA = 18
-const WHEEL_INTENSE_DELTA = 180
-const INTENSE_WINDOW_MS = 450
+const ANCHOR_EASING = (t: number) => 1 - Math.pow(1 - t, 4)
+const ANCHOR_DURATION = 1.25
 
 function getDocTop(el: HTMLElement): number {
   return el.getBoundingClientRect().top + window.scrollY
 }
 
-function getSectionProgressY(el: HTMLElement, progress: number): number {
+function getViewportProgressY(el: HTMLElement, progress: number): number {
   const top = getDocTop(el)
-  const range = Math.max(0, el.offsetHeight - window.innerHeight)
-  return Math.round(top + range * progress)
-}
-
-function getScrollStops(): number[] {
-  const maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - window.innerHeight,
-  )
-  const clamp = (y: number) => Math.max(0, Math.min(maxScroll, Math.round(y)))
-
-  const reels = document.getElementById('reels')
-  const landscape = document.getElementById('landscape')
-  const about = document.getElementById('about')
-  const clients = document.getElementById('clients')
-  const packages = document.getElementById('packages')
-  const contacts = document.getElementById('contacts')
-
-  const stops: number[] = []
-
-  if (reels) {
-    stops.push(clamp(getSectionProgressY(reels, 0)))
-    stops.push(clamp(getSectionProgressY(reels, 0.42)))
-    stops.push(clamp(getSectionProgressY(reels, 0.85)))
-  }
-  if (landscape) {
-    stops.push(clamp(getSectionProgressY(landscape, 0.05)))
-    stops.push(clamp(getSectionProgressY(landscape, 0.82)))
-  }
-  if (about) {
-    stops.push(clamp(getDocTop(about)))
-  }
-  if (clients) {
-    stops.push(clamp(getDocTop(clients)))
-  }
-  if (packages) {
-    stops.push(clamp(getDocTop(packages)))
-  }
-  if (contacts) {
-    stops.push(clamp(getDocTop(contacts)))
-  }
-
-  return stops
+  const vh = window.innerHeight
+  return Math.round(top - vh + (el.offsetHeight + vh) * progress)
 }
 
 function getAnchorTargetY(sectionId: string): number | null {
@@ -101,19 +62,79 @@ function getAnchorTargetY(sectionId: string): number | null {
   if (sectionId === 'reels') return 0
   if (sectionId === 'landscape') {
     const el = document.getElementById('landscape')
-    return el ? clamp(getSectionProgressY(el, 0.05)) : null
+    return el ? clamp(getViewportProgressY(el, 0.6)) : null
+  }
+  if (sectionId === 'about') {
+    const el = document.getElementById('about')
+    return el ? clamp(getViewportProgressY(el, 0.5)) : null
+  }
+  if (sectionId === 'clients') {
+    const el = document.getElementById('clients-packages')
+    return el ? clamp(getViewportProgressY(el, 0.36)) : null
+  }
+  if (sectionId === 'packages') {
+    const el = document.getElementById('clients-packages')
+    return el ? clamp(getViewportProgressY(el, 0.7)) : null
+  }
+  if (sectionId === 'contacts') {
+    return maxScroll
   }
   const target = document.getElementById(sectionId)
   return target ? clamp(getDocTop(target)) : null
+}
+
+function ContactsSection({
+  contact,
+  selectedPackage,
+}: {
+  contact: ContactInfo
+  selectedPackage: string | null
+}) {
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end end'],
+  })
+  const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
+
+  const opacity = useTransform(smoothProgress, [0.1, 0.85], [0, 1])
+  const y = useTransform(smoothProgress, [0.1, 0.85], [42, 0])
+  const scale = useTransform(smoothProgress, [0.1, 0.85], [0.97, 1])
+
+  return (
+    <section
+      id="contacts"
+      ref={sectionRef}
+      aria-label="Contacts"
+      className="border-t border-[#F2F0EB]/10 bg-[#050505] px-5 py-24 sm:px-8 lg:py-32"
+    >
+      <motion.div
+        style={{ opacity, y, scale }}
+        className="mx-auto flex max-w-3xl flex-col items-center text-center"
+      >
+        <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+          Contacts
+        </span>
+        <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+          Let&apos;s work together
+        </h2>
+        <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#8A8A8A]">
+          Available for short-form reels, YouTube long-form, events, and commercial post-production.
+        </p>
+        <ContactRow
+          contact={contact}
+          selectedPackage={selectedPackage}
+          className="mt-9 w-full"
+        />
+      </motion.div>
+    </section>
+  )
 }
 
 export function App() {
   const content = CONTENT_BY_LOCALE.en
   const isDesktop = useIsDesktop()
   const lenisRef = useRef<Lenis | null>(null)
-  const isSteppingRef = useRef(false)
-  const stepTimerRef = useRef<number | null>(null)
-  const lastIntenseRef = useRef(0)
   const [pathname, setPathname] = useState(() => window.location.pathname)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
@@ -146,17 +167,17 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Enable Lenis only on non-touch fine-pointer desktops
+  // Enable weighted continuous Lenis only on fine-pointer desktops
   useEffect(() => {
     if (pathname !== '/') return
     const isFinePointer = window.matchMedia('(pointer: fine)').matches
     if (!isFinePointer) return
 
     const lenis = new Lenis({
-      lerp: 0.065,
+      lerp: 0.055,
       smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1,
+      wheelMultiplier: 0.65,
+      syncTouch: false,
     })
     lenisRef.current = lenis
 
@@ -185,107 +206,14 @@ export function App() {
     }
   }, [isModalOpen])
 
-  // Desktop slide-by-slide wheel controller over Lenis
-  useEffect(() => {
-    if (pathname !== '/' || !isDesktop || isModalOpen) return
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches
-    if (!isFinePointer) return
-
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return
-      const lenis = lenisRef.current
-      if (!lenis) return
-
-      const absY = Math.abs(e.deltaY)
-      const now = performance.now()
-
-      if (absY > WHEEL_INTENSE_DELTA) {
-        const isRepeatedIntense = now - lastIntenseRef.current < INTENSE_WINDOW_MS
-        lastIntenseRef.current = now
-        if (isRepeatedIntense) {
-          if (stepTimerRef.current !== null) {
-            window.clearTimeout(stepTimerRef.current)
-            stepTimerRef.current = null
-          }
-          isSteppingRef.current = false
-          return
-        }
-      }
-
-      if (isSteppingRef.current) {
-        e.preventDefault()
-        e.stopPropagation()
-        return
-      }
-
-      if (absY <= WHEEL_MIN_DELTA) return
-
-      const stops = getScrollStops()
-      if (stops.length === 0) return
-
-      const currentY = window.scrollY
-      const dir = e.deltaY > 0 ? 1 : -1
-
-      let targetY: number | undefined
-      if (dir > 0) {
-        targetY = stops.find((y) => y > currentY + 12)
-      } else {
-        for (let i = stops.length - 1; i >= 0; i -= 1) {
-          if (stops[i] < currentY - 12) {
-            targetY = stops[i]
-            break
-          }
-        }
-      }
-
-      if (targetY === undefined) return
-
-      e.preventDefault()
-      e.stopPropagation()
-
-      isSteppingRef.current = true
-      if (stepTimerRef.current !== null) {
-        window.clearTimeout(stepTimerRef.current)
-      }
-      stepTimerRef.current = window.setTimeout(() => {
-        isSteppingRef.current = false
-        stepTimerRef.current = null
-      }, STEP_COOLDOWN_MS)
-
-      lenis.scrollTo(targetY, {
-        duration: STEP_DURATION,
-        easing: STEP_EASING,
-      })
-    }
-
-    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
-    return () => {
-      window.removeEventListener('wheel', onWheel, { capture: true })
-      if (stepTimerRef.current !== null) {
-        window.clearTimeout(stepTimerRef.current)
-        stepTimerRef.current = null
-      }
-      isSteppingRef.current = false
-    }
-  }, [pathname, isDesktop, isModalOpen])
-
   const handleNavigate = useCallback((sectionId: string) => {
     const targetY = getAnchorTargetY(sectionId)
     if (targetY === null) return
 
     if (lenisRef.current) {
-      isSteppingRef.current = true
-      if (stepTimerRef.current !== null) {
-        window.clearTimeout(stepTimerRef.current)
-      }
-      stepTimerRef.current = window.setTimeout(() => {
-        isSteppingRef.current = false
-        stepTimerRef.current = null
-      }, STEP_COOLDOWN_MS)
-
       lenisRef.current.scrollTo(targetY, {
-        duration: STEP_DURATION,
-        easing: STEP_EASING,
+        duration: ANCHOR_DURATION,
+        easing: ANCHOR_EASING,
       })
     } else {
       window.scrollTo({ top: targetY, behavior: 'smooth' })
@@ -345,7 +273,7 @@ export function App() {
                     isModalOpen={isModalOpen}
                     onOpenVideo={handleOpenLandscape}
                   />
-                  <AboutSection about={content.about} />
+                  <AboutSection about={content.about} scrollLinked />
                   <ActThreeClientsPackages
                     sectionTitle={content.collaborations.sectionTitle}
                     collaborations={content.collaborations.items}
@@ -365,34 +293,10 @@ export function App() {
                 />
               )}
 
-              <section
-                id="contacts"
-                aria-label="Contacts"
-                className="border-t border-[#F2F0EB]/10 bg-[#050505] px-5 py-24 sm:px-8 lg:py-32"
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
-                  transition={{ duration: 0.9, ease: CINEMA_EASE }}
-                  className="mx-auto flex max-w-3xl flex-col items-center text-center"
-                >
-                  <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
-                    Contacts
-                  </span>
-                  <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
-                    Let&apos;s work together
-                  </h2>
-                  <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#8A8A8A]">
-                    Available for short-form reels, YouTube long-form, events, and commercial post-production.
-                  </p>
-                  <ContactRow
-                    contact={content.contact}
-                    selectedPackage={selectedPackage}
-                    className="mt-9 w-full"
-                  />
-                </motion.div>
-              </section>
+              <ContactsSection
+                contact={content.contact}
+                selectedPackage={selectedPackage}
+              />
             </main>
 
             <Footer

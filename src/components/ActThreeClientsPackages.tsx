@@ -38,12 +38,12 @@ function PackageCard({
   const isSelected = selectedPackage === pkg.name
   const whatsappHref = buildWhatsappHref(contact, pkg.name)
 
-  const start = 0.28 + index * 0.05
-  const end = 0.7 + index * 0.05
+  const start = 0.44 + index * 0.03
+  const end = 0.6 + index * 0.03
   const opacity = useTransform(smoothProgress, [start, end], [0, 1], {
     ease: CINEMA_EASE_FN,
   })
-  const y = useTransform(smoothProgress, [start, end], [72, 0], {
+  const y = useTransform(smoothProgress, [start, end], ['12vh', '0vh'], {
     ease: CINEMA_EASE_FN,
   })
 
@@ -145,74 +145,99 @@ export function ActThreeClientsPackages({
   onTogglePackage,
 }: ActThreeClientsPackagesProps) {
   const wrapperRef = useRef<HTMLElement | null>(null)
-  const [collabsInteractive, setCollabsInteractive] = useState(true)
+  const [collabsInteractive, setCollabsInteractive] = useState(false)
   const [packagesInteractive, setPackagesInteractive] = useState(false)
 
   const visibleCollabs = collaborations.filter((item) => item.visible)
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
-    offset: ['start start', 'end end'],
+    offset: ['start end', 'end start'],
   })
   const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
-    const showCollabs = latest < 0.45
-    const showPackages = latest > 0.5
+    const showCollabs = latest >= 0.15 && latest <= 0.48
+    const showPackages = latest >= 0.54 && latest <= 0.9
     setCollabsInteractive((prev) => (prev === showCollabs ? prev : showCollabs))
     setPackagesInteractive((prev) =>
       prev === showPackages ? prev : showPackages,
     )
   })
 
-  // Collaborations breathe softly in center, then split symmetrically to left & right
-  const eyebrowOpacity = useTransform(smoothProgress, [0.14, 0.42], [1, 0], {
-    ease: CINEMA_EASE_FN,
-  })
-  const eyebrowY = useTransform(smoothProgress, [0.14, 0.42], [0, -18], {
-    ease: CINEMA_EASE_FN,
-  })
+  // Eyebrow fades in with collaborations, then exits cleanly before packages
+  const eyebrowOpacity = useTransform(
+    smoothProgress,
+    [0.08, 0.28, 0.44, 0.6],
+    [0, 1, 1, 0],
+    { ease: CINEMA_EASE_FN },
+  )
+  const eyebrowY = useTransform(
+    smoothProgress,
+    [0.08, 0.28, 0.44, 0.6],
+    [16, 0, 0, -18],
+    { ease: CINEMA_EASE_FN },
+  )
+
+  // Collaborations enter from sides (0.08->0.28), breathe (0.28->0.44), split out (0.44->0.66)
   const collabScale = useTransform(
     smoothProgress,
-    [0, 0.16, 0.62],
-    [0.98, 1.03, 0.92],
+    [0.08, 0.28, 0.44],
+    [0.9, 1, 1.04],
     { ease: CINEMA_EASE_FN },
   )
   const collabLeftX = useTransform(
     smoothProgress,
-    [0.18, 0.64],
-    ['0vw', '-28vw'],
+    [0.08, 0.28, 0.44, 0.66],
+    ['-32vw', '0vw', '0vw', '-34vw'],
     { ease: CINEMA_EASE_FN },
   )
-  const collabLeftOpacity = useTransform(smoothProgress, [0.18, 0.54], [1, 0], {
-    ease: CINEMA_EASE_FN,
-  })
+  const collabLeftOpacity = useTransform(
+    smoothProgress,
+    [0.08, 0.28, 0.44, 0.62],
+    [0, 1, 1, 0],
+    { ease: CINEMA_EASE_FN },
+  )
   const collabRightX = useTransform(
     smoothProgress,
-    [0.18, 0.64],
-    ['0vw', '28vw'],
+    [0.08, 0.28, 0.44, 0.66],
+    ['32vw', '0vw', '0vw', '34vw'],
     { ease: CINEMA_EASE_FN },
   )
   const collabRightOpacity = useTransform(
     smoothProgress,
-    [0.18, 0.54],
-    [1, 0],
+    [0.08, 0.28, 0.44, 0.62],
+    [0, 1, 1, 0],
     { ease: CINEMA_EASE_FN },
   )
 
-  // Packages header leads the staggered rise from below
-  const headerOpacity = useTransform(smoothProgress, [0.24, 0.62], [0, 1], {
+  // Packages header leads the rise from below (0.44->0.66)
+  const headerOpacity = useTransform(smoothProgress, [0.44, 0.62], [0, 1], {
     ease: CINEMA_EASE_FN,
   })
-  const headerY = useTransform(smoothProgress, [0.24, 0.64], [48, 0], {
+  const headerY = useTransform(smoothProgress, [0.44, 0.64], ['12vh', '0vh'], {
     ease: CINEMA_EASE_FN,
   })
 
+  // Continuous exit toward Contacts (0.82->0.98)
+  const packagesExitY = useTransform(smoothProgress, [0.82, 0.98], [0, -40])
+  const packagesExitScale = useTransform(
+    smoothProgress,
+    [0.82, 0.98],
+    [1, 0.96],
+  )
+  const packagesExitOpacity = useTransform(
+    smoothProgress,
+    [0.82, 0.98],
+    [1, 0.15],
+  )
+
   return (
     <section
+      id="clients-packages"
       ref={wrapperRef}
       aria-label="Collaborations and packages"
-      className="relative min-h-[210vh] w-full bg-[#050505]"
+      className="relative min-h-[240vh] w-full bg-[#050505]"
     >
       {/* Anchor targets matching sticky choreography progress */}
       <div
@@ -223,7 +248,7 @@ export function ActThreeClientsPackages({
       <div
         id="packages"
         aria-hidden="true"
-        className="pointer-events-none absolute top-[105vh] h-px w-px"
+        className="pointer-events-none absolute top-[120vh] h-px w-px"
       />
 
       <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-x-clip px-6 lg:px-8">
@@ -237,15 +262,7 @@ export function ActThreeClientsPackages({
             style={{ opacity: eyebrowOpacity, y: eyebrowY }}
             className="mb-12 font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase"
           >
-            <motion.span
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.9, ease: CINEMA_EASE }}
-              className="inline-block"
-            >
-              {sectionTitle}
-            </motion.span>
+            {sectionTitle}
           </motion.span>
 
           <div className="flex w-full max-w-4xl flex-col items-center justify-center gap-12 sm:flex-row sm:gap-20 xl:gap-28">
@@ -269,34 +286,22 @@ export function ActThreeClientsPackages({
                   style={motionStyle}
                   className="group flex flex-col items-center text-center"
                 >
-                  <motion.div
-                    initial={{ opacity: 0, y: 28, scale: 0.96 }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    transition={{
-                      duration: 0.9,
-                      delay: 0.08 + index * 0.1,
-                      ease: CINEMA_EASE,
-                    }}
-                    className="flex flex-col items-center"
-                  >
-                    <div className="flex h-24 items-center justify-center px-4 sm:h-28">
-                      <img
-                        src={collab.logoSrc}
-                        alt={collab.name}
-                        loading="lazy"
-                        className="max-h-20 w-auto max-w-[240px] object-contain opacity-75 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-24"
-                      />
-                    </div>
-                    <p className="mt-5 text-base font-medium tracking-tight text-[#F2F0EB]">
-                      {collab.name}
+                  <div className="flex h-24 items-center justify-center px-4 sm:h-28">
+                    <img
+                      src={collab.logoSrc}
+                      alt={collab.name}
+                      loading="lazy"
+                      className="max-h-20 w-auto max-w-[240px] object-contain opacity-75 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-24"
+                    />
+                  </div>
+                  <p className="mt-5 text-base font-medium tracking-tight text-[#F2F0EB]">
+                    {collab.name}
+                  </p>
+                  {collab.role && (
+                    <p className="mt-1.5 max-w-[26ch] text-xs leading-relaxed text-[#8A8A8A]">
+                      {collab.role}
                     </p>
-                    {collab.role && (
-                      <p className="mt-1.5 max-w-[26ch] text-xs leading-relaxed text-[#8A8A8A]">
-                        {collab.role}
-                      </p>
-                    )}
-                  </motion.div>
+                  )}
                 </motion.div>
               )
             })}
@@ -304,7 +309,12 @@ export function ActThreeClientsPackages({
         </div>
 
         {/* Stage B: 3 Editorial Packages */}
-        <div
+        <motion.div
+          style={{
+            y: packagesExitY,
+            scale: packagesExitScale,
+            opacity: packagesExitOpacity,
+          }}
           className={`relative z-20 mx-auto w-full max-w-[1440px] ${
             packagesInteractive ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
@@ -335,7 +345,7 @@ export function ActThreeClientsPackages({
               />
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

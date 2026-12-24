@@ -21,23 +21,40 @@ export function ActTwoLandscape({
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
-    offset: ['start start', 'end end'],
+    offset: ['start end', 'end start'],
   })
   const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
-  // Two 16:9 monitors gently pull apart while staying generous in scale
-  const leftScale = useTransform(smoothProgress, [0.15, 0.8], [1, 0.72])
-  const leftX = useTransform(smoothProgress, [0.15, 0.8], ['0vw', '-6vw'])
-  const leftRotateY = useTransform(smoothProgress, [0.15, 0.8], [0, 14])
+  // Continuous entry (0.08 -> 0.30) + editorial split (0.35 -> 0.72)
+  const leftX = useTransform(
+    smoothProgress,
+    [0.08, 0.3, 0.35, 0.72],
+    ['-12vw', '0vw', '0vw', '-6vw'],
+  )
+  const leftY = useTransform(smoothProgress, [0.08, 0.3], [40, 0])
+  const leftOpacity = useTransform(smoothProgress, [0.08, 0.3], [0, 1])
+  const leftScale = useTransform(smoothProgress, [0.35, 0.72], [1, 0.72])
+  const leftRotateY = useTransform(smoothProgress, [0.35, 0.72], [0, 14])
 
-  const rightScale = useTransform(smoothProgress, [0.15, 0.8], [1, 0.72])
-  const rightX = useTransform(smoothProgress, [0.15, 0.8], ['0vw', '6vw'])
-  const rightRotateY = useTransform(smoothProgress, [0.15, 0.8], [0, -14])
+  const rightX = useTransform(
+    smoothProgress,
+    [0.08, 0.3, 0.35, 0.72],
+    ['12vw', '0vw', '0vw', '6vw'],
+  )
+  const rightY = useTransform(smoothProgress, [0.08, 0.3], [40, 0])
+  const rightOpacity = useTransform(smoothProgress, [0.08, 0.3], [0, 1])
+  const rightScale = useTransform(smoothProgress, [0.35, 0.72], [1, 0.72])
+  const rightRotateY = useTransform(smoothProgress, [0.35, 0.72], [0, -14])
 
   // Center editorial typography reveals cleanly in the opened corridor
-  const centerOpacity = useTransform(smoothProgress, [0.22, 0.68], [0, 1])
-  const centerY = useTransform(smoothProgress, [0.22, 0.68], [22, 0])
-  const centerScale = useTransform(smoothProgress, [0.22, 0.68], [0.96, 1])
+  const centerOpacity = useTransform(smoothProgress, [0.35, 0.72], [0, 1])
+  const centerY = useTransform(smoothProgress, [0.35, 0.72], [16, 0])
+  const centerScale = useTransform(smoothProgress, [0.35, 0.72], [0.94, 1])
+
+  // Continuous exit toward About (0.78 -> 0.96)
+  const stageY = useTransform(smoothProgress, [0.78, 0.96], [0, -40])
+  const stageScale = useTransform(smoothProgress, [0.78, 0.96], [1, 0.95])
+  const stageOpacity = useTransform(smoothProgress, [0.78, 0.96], [1, 0])
 
   const pauseAll = useCallback((exceptId?: string) => {
     videoRefs.current.forEach((video, id) => {
@@ -63,37 +80,53 @@ export function ActTwoLandscape({
       id="landscape"
       ref={wrapperRef}
       aria-label="16:9 landscape showcase"
-      className="relative min-h-[190vh] w-full bg-[#050505]"
+      className="relative min-h-[205vh] w-full bg-[#050505]"
     >
       <div
         style={{ perspective: '1400px' }}
         className="sticky top-0 flex h-screen w-full items-center justify-center overflow-x-clip px-6"
       >
-        {/* Center Typography — DaVinci Resolve / Professional work */}
         <motion.div
-          style={{
-            opacity: centerOpacity,
-            y: centerY,
-            scale: centerScale,
-          }}
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center select-none"
+          style={{ y: stageY, scale: stageScale, opacity: stageOpacity }}
+          className="relative flex h-full w-full items-center justify-center"
         >
-          <h2 className="max-w-[12ch] text-[clamp(1.65rem,2.6vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
-            {showcase.centerTitle}
-          </h2>
-          <p className="mt-3 font-mono text-[clamp(0.65rem,0.8vw,0.8rem)] tracking-[0.24em] text-[#8A8A8A] uppercase">
-            {showcase.centerSubtitle}
-          </p>
-        </motion.div>
+          {/* Center Typography — DaVinci Resolve / Professional work */}
+          <motion.div
+            style={{
+              opacity: centerOpacity,
+              y: centerY,
+              scale: centerScale,
+            }}
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center select-none"
+          >
+            <h2 className="max-w-[12ch] text-[clamp(1.65rem,2.6vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+              {showcase.centerTitle}
+            </h2>
+            <p className="mt-3 font-mono text-[clamp(0.65rem,0.8vw,0.8rem)] tracking-[0.24em] text-[#8A8A8A] uppercase">
+              {showcase.centerSubtitle}
+            </p>
+          </motion.div>
 
-        {/* Dual 16:9 Monitors */}
-        <div className="relative z-20 flex w-full items-center justify-center gap-5 xl:gap-7">
-          {videos.map((item, index) => {
-            const isLeft = index === 0
-            const hasVideo = Boolean(item.videoSrc) && !errorIds[item.id]
-            const motionStyle = isLeft
-              ? { scale: leftScale, x: leftX, rotateY: leftRotateY }
-              : { scale: rightScale, x: rightX, rotateY: rightRotateY }
+          {/* Dual 16:9 Monitors */}
+          <div className="relative z-20 flex w-full items-center justify-center gap-5 xl:gap-7">
+            {videos.map((item, index) => {
+              const isLeft = index === 0
+              const hasVideo = Boolean(item.videoSrc) && !errorIds[item.id]
+              const motionStyle = isLeft
+                ? {
+                    scale: leftScale,
+                    x: leftX,
+                    y: leftY,
+                    opacity: leftOpacity,
+                    rotateY: leftRotateY,
+                  }
+                : {
+                    scale: rightScale,
+                    x: rightX,
+                    y: rightY,
+                    opacity: rightOpacity,
+                    rotateY: rightRotateY,
+                  }
 
             return (
               <motion.div
@@ -199,7 +232,8 @@ export function ActTwoLandscape({
               </motion.div>
             )
           })}
-        </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   )

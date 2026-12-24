@@ -35,30 +35,40 @@ export function ActOneReels({
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [errorIds, setErrorIds] = useState<Record<string, boolean>>({})
   const [contactsInteractive, setContactsInteractive] = useState(false)
+  const [stageInteractive, setStageInteractive] = useState(true)
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
-    offset: ['start start', 'end end'],
+    offset: ['start start', 'end start'],
   })
   const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
-    const active = latest >= 0.55
-    setContactsInteractive((prev) => (prev === active ? prev : active))
+    const activeContacts = latest >= 0.45 && latest <= 0.85
+    const activeStage = latest <= 0.85
+    setContactsInteractive((prev) =>
+      prev === activeContacts ? prev : activeContacts,
+    )
+    setStageInteractive((prev) => (prev === activeStage ? prev : activeStage))
   })
 
-  // Phase A: side editorial copy enters (0.06 -> 0.42)
-  const leftOpacity = useTransform(smoothProgress, [0.06, 0.42], [0, 1])
-  const leftX = useTransform(smoothProgress, [0.06, 0.42], [-40, 0])
-  const rightOpacity = useTransform(smoothProgress, [0.06, 0.42], [0, 1])
-  const rightX = useTransform(smoothProgress, [0.06, 0.42], [40, 0])
+  // Phase A: side editorial copy enters (0.04 -> 0.30)
+  const leftOpacity = useTransform(smoothProgress, [0.04, 0.3], [0, 1])
+  const leftX = useTransform(smoothProgress, [0.04, 0.3], [-48, 0])
+  const rightOpacity = useTransform(smoothProgress, [0.04, 0.3], [0, 1])
+  const rightX = useTransform(smoothProgress, [0.04, 0.3], [48, 0])
 
-  // Slight rescale for generous breathing room on both sides
-  const reelsScale = useTransform(smoothProgress, [0.06, 0.42], [1, 0.86])
+  // Gentle rescale for editorial breathing room
+  const reelsScale = useTransform(smoothProgress, [0.04, 0.3], [1, 0.9])
 
-  // Phase B: 3 contacts emerge beneath the reels (0.42 -> 0.78)
-  const contactsOpacity = useTransform(smoothProgress, [0.42, 0.78], [0, 1])
-  const contactsY = useTransform(smoothProgress, [0.42, 0.78], [28, 0])
+  // Phase B: ContactRow emerges beneath the reels (0.32 -> 0.62)
+  const contactsOpacity = useTransform(smoothProgress, [0.32, 0.62], [0, 1])
+  const contactsY = useTransform(smoothProgress, [0.32, 0.62], [36, 0])
+
+  // Phase C: continuous exit toward Act 2 (0.72 -> 1.00)
+  const stageY = useTransform(smoothProgress, [0.72, 1], [0, -56])
+  const stageScale = useTransform(smoothProgress, [0.72, 1], [1, 0.94])
+  const stageOpacity = useTransform(smoothProgress, [0.72, 1], [1, 0])
 
   // Scroll micro-indicator disappears on first scroll
   const scrollHintOpacity = useTransform(smoothProgress, [0, 0.08], [1, 0])
@@ -119,9 +129,15 @@ export function ActOneReels({
       id="reels"
       ref={wrapperRef}
       aria-label="Selected reels showcase"
-      className="relative min-h-[230vh] w-full bg-[#050505]"
+      className="relative min-h-[210vh] w-full bg-[#050505]"
     >
       <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-x-clip px-8 xl:px-14">
+        <motion.div
+          style={{ y: stageY, scale: stageScale, opacity: stageOpacity }}
+          className={`relative flex h-full w-full items-center justify-center ${
+            stageInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
         {/* Left Editorial Copy — absolute, zero layout interference */}
         <motion.div
           style={{ opacity: leftOpacity, x: leftX }}
@@ -241,6 +257,7 @@ export function ActOneReels({
             Scroll
           </span>
           <span className="h-6 w-px bg-gradient-to-b from-[#F2F0EB]/45 to-transparent" />
+        </motion.div>
         </motion.div>
       </div>
     </section>
