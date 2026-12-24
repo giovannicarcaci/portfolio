@@ -6,9 +6,8 @@ import {
 } from 'framer-motion'
 import Lenis from 'lenis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActOneReels } from './components/ActOneReels'
+import { ActOpeningStage } from './components/ActOpeningStage'
 import { ActThreeClientsPackages } from './components/ActThreeClientsPackages'
-import { ActTwoLandscape } from './components/ActTwoLandscape'
 import { CinemaModal, type CinemaMediaItem } from './components/CinemaModal'
 import { ContactRow } from './components/ContactRow'
 import { Footer } from './components/Footer'
@@ -44,27 +43,32 @@ function getScrollBeats(): number[] {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh)
   const clamp = (y: number) => Math.max(0, Math.min(maxScroll, Math.round(y)))
 
-  const reels = document.getElementById('reels')
-  const landscape = document.getElementById('landscape')
+  const openingStage =
+    (document.querySelector(
+      '[data-stage="reels-landscape"]',
+    ) as HTMLElement | null) ?? document.getElementById('reels')
   const stage =
     (document.querySelector(
       '[data-stage="about-clients-packages"]',
     ) as HTMLElement | null) ?? document.getElementById('about')
   const contacts = document.getElementById('contacts')
 
-  if (!reels || !landscape || !stage || !contacts) {
+  if (!openingStage || !stage || !contacts) {
     return []
   }
 
+  const openingDist = openingStage.offsetHeight - vh
+  const stageDist = stage.offsetHeight - vh
+
   return [
-    clamp(reels.offsetTop),
-    clamp(reels.offsetTop + 0.5 * (reels.offsetHeight - vh)),
-    clamp(reels.offsetTop + (reels.offsetHeight - vh)),
-    clamp(landscape.offsetTop),
-    clamp(landscape.offsetTop + (landscape.offsetHeight - vh)),
+    clamp(openingStage.offsetTop),
+    clamp(openingStage.offsetTop + 0.25 * openingDist),
+    clamp(openingStage.offsetTop + 0.5 * openingDist),
+    clamp(openingStage.offsetTop + 0.75 * openingDist),
+    clamp(openingStage.offsetTop + openingDist),
     clamp(stage.offsetTop),
-    clamp(stage.offsetTop + 0.5 * (stage.offsetHeight - vh)),
-    clamp(stage.offsetTop + (stage.offsetHeight - vh)),
+    clamp(stage.offsetTop + 0.5 * stageDist),
+    clamp(stage.offsetTop + stageDist),
     clamp(Math.min(contacts.offsetTop, maxScroll)),
   ]
 }
@@ -333,18 +337,15 @@ export function App() {
             <main className="overflow-x-clip">
               {isDesktop ? (
                 <>
-                  <ActOneReels
+                  <ActOpeningStage
                     reels={content.reels}
                     copy={content.scrollytelling}
                     contact={content.contact}
+                    showcase={content.landscapeShowcase}
                     selectedPackage={selectedPackage}
                     isModalOpen={isModalOpen}
                     onOpenReel={handleOpenReel}
-                  />
-                  <ActTwoLandscape
-                    showcase={content.landscapeShowcase}
-                    isModalOpen={isModalOpen}
-                    onOpenVideo={handleOpenLandscape}
+                    onOpenLandscape={handleOpenLandscape}
                   />
                   <ActThreeClientsPackages
                     about={content.about}
