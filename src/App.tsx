@@ -6,7 +6,6 @@ import {
 } from 'framer-motion'
 import Lenis from 'lenis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AboutSection } from './components/AboutSection'
 import { ActOneReels } from './components/ActOneReels'
 import { ActThreeClientsPackages } from './components/ActThreeClientsPackages'
 import { ActTwoLandscape } from './components/ActTwoLandscape'
@@ -47,11 +46,13 @@ function getScrollBeats(): number[] {
 
   const reels = document.getElementById('reels')
   const landscape = document.getElementById('landscape')
-  const about = document.getElementById('about')
-  const clientsPackages = document.getElementById('clients-packages')
+  const stage =
+    (document.querySelector(
+      '[data-stage="about-clients-packages"]',
+    ) as HTMLElement | null) ?? document.getElementById('about')
   const contacts = document.getElementById('contacts')
 
-  if (!reels || !landscape || !about || !clientsPackages || !contacts) {
+  if (!reels || !landscape || !stage || !contacts) {
     return []
   }
 
@@ -61,9 +62,9 @@ function getScrollBeats(): number[] {
     clamp(reels.offsetTop + (reels.offsetHeight - vh)),
     clamp(landscape.offsetTop),
     clamp(landscape.offsetTop + (landscape.offsetHeight - vh)),
-    clamp(about.offsetTop),
-    clamp(clientsPackages.offsetTop),
-    clamp(clientsPackages.offsetTop + (clientsPackages.offsetHeight - vh)),
+    clamp(stage.offsetTop),
+    clamp(stage.offsetTop + 0.5 * (stage.offsetHeight - vh)),
+    clamp(stage.offsetTop + (stage.offsetHeight - vh)),
     clamp(Math.min(contacts.offsetTop, maxScroll)),
   ]
 }
@@ -345,8 +346,8 @@ export function App() {
                     isModalOpen={isModalOpen}
                     onOpenVideo={handleOpenLandscape}
                   />
-                  <AboutSection about={content.about} scrollLinked />
                   <ActThreeClientsPackages
+                    about={content.about}
                     sectionTitle={content.collaborations.sectionTitle}
                     collaborations={content.collaborations.items}
                     packages={content.packages}
