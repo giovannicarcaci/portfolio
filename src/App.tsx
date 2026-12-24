@@ -1,21 +1,19 @@
-import {
-  MotionConfig,
-  motion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
-import Lenis from 'lenis'
+import { MotionConfig } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActOpeningStage } from './components/ActOpeningStage'
-import { ActThreeClientsPackages } from './components/ActThreeClientsPackages'
 import { CinemaModal, type CinemaMediaItem } from './components/CinemaModal'
 import { ContactRow } from './components/ContactRow'
+import {
+  DesktopSceneStage,
+  getSceneGroup,
+} from './components/DesktopSceneStage'
 import { Footer } from './components/Footer'
 import { GlassSideNav } from './components/GlassSideNav'
 import { MobileExperience } from './components/MobileExperience'
 import { Navbar } from './components/Navbar'
 import { NotFound } from './components/NotFound'
 import { CONTENT_BY_LOCALE, type ContactInfo } from './data/content'
+
+const TOTAL_SCENES = 9
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -35,104 +33,20 @@ function useIsDesktop(): boolean {
   return isDesktop
 }
 
-const BEAT_EASING = (t: number) => 1 - Math.pow(1 - t, 3)
-const BEAT_DURATION = 0.85
-
-function getScrollBeats(): number[] {
-  const vh = window.innerHeight
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh)
-  const clamp = (y: number) => Math.max(0, Math.min(maxScroll, Math.round(y)))
-
-  const openingStage =
-    (document.querySelector(
-      '[data-stage="reels-landscape"]',
-    ) as HTMLElement | null) ?? document.getElementById('reels')
-  const stage =
-    (document.querySelector(
-      '[data-stage="about-clients-packages"]',
-    ) as HTMLElement | null) ?? document.getElementById('about')
-  const contacts = document.getElementById('contacts')
-
-  if (!openingStage || !stage || !contacts) {
-    return []
-  }
-
-  const openingDist = openingStage.offsetHeight - vh
-  const stageDist = stage.offsetHeight - vh
-
-  return [
-    clamp(openingStage.offsetTop),
-    clamp(openingStage.offsetTop + 0.25 * openingDist),
-    clamp(openingStage.offsetTop + 0.5 * openingDist),
-    clamp(openingStage.offsetTop + 0.75 * openingDist),
-    clamp(openingStage.offsetTop + openingDist),
-    clamp(stage.offsetTop),
-    clamp(stage.offsetTop + 0.5 * stageDist),
-    clamp(stage.offsetTop + stageDist),
-    clamp(Math.min(contacts.offsetTop, maxScroll)),
-  ]
-}
-
-const SECTION_TO_BEAT_INDEX: Record<string, number> = {
-  reels: 0,
-  landscape: 3,
-  about: 5,
-  clients: 6,
-  packages: 7,
-  contacts: 8,
-}
-
-function getNearestBeatIndex(beats: number[], scrollY: number): number {
-  let nearest = 0
-  let minDiff = Infinity
-  for (let i = 0; i < beats.length; i++) {
-    const diff = Math.abs(beats[i] - scrollY)
-    if (diff < minDiff) {
-      minDiff = diff
-      nearest = i
-    }
-  }
-  return nearest
-}
-
-function getAnchorTargetY(sectionId: string): { y: number; beatIndex: number | null } | null {
-  const beats = getScrollBeats()
-  const beatIndex = SECTION_TO_BEAT_INDEX[sectionId]
-  if (beats.length === 9 && beatIndex !== undefined) {
-    return { y: beats[beatIndex], beatIndex }
-  }
-  const target = document.getElementById(sectionId)
-  return target ? { y: target.offsetTop, beatIndex: null } : null
-}
-
-function ContactsSection({
+function MobileContactsSection({
   contact,
   selectedPackage,
 }: {
   contact: ContactInfo
   selectedPackage: string | null
 }) {
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end end'],
-  })
-
-  const opacity = useTransform(scrollYProgress, [0, 0.85], [0.15, 1])
-  const y = useTransform(scrollYProgress, [0, 0.85], [36, 0])
-  const scale = useTransform(scrollYProgress, [0, 0.85], [0.98, 1])
-
   return (
     <section
       id="contacts"
-      ref={sectionRef}
       aria-label="Contacts"
       className="flex min-h-[75vh] items-center justify-center bg-[#050505] px-5 py-20 sm:px-8"
     >
-      <motion.div
-        style={{ opacity, y, scale }}
-        className="mx-auto flex max-w-3xl flex-col items-center text-center will-change-transform"
-      >
+      <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
         <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
           Contacts
         </span>
@@ -140,14 +54,15 @@ function ContactsSection({
           Let&apos;s work together
         </h2>
         <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#8A8A8A]">
-          Available for short-form reels, YouTube long-form, events, and commercial post-production.
+          Available for short-form reels, YouTube long-form, events, and
+          commercial post-production.
         </p>
         <ContactRow
           contact={contact}
           selectedPackage={selectedPackage}
           className="mt-9 w-full"
         />
-      </motion.div>
+      </div>
     </section>
   )
 }
@@ -155,15 +70,22 @@ function ContactsSection({
 export function App() {
   const content = CONTENT_BY_LOCALE.en
   const isDesktop = useIsDesktop()
-  const lenisRef = useRef<Lenis | null>(null)
-  const currentBeatRef = useRef(0)
-  const isModalOpenRef = useRef(false)
   const [pathname, setPathname] = useState(() => window.location.pathname)
+  const [scene, setScene] = useState(0)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
 
   const isModalOpen = modalIndex !== null
-  isModalOpenRef.current = isModalOpen
+
+  const sceneRef = useRef(0)
+  const isTransitioningRef = useRef(false)
+  const gestureConsumedRef = useRef(false)
+  const lastWheelTimeRef = useRef(0)
+  const lastAbsDeltaRef = useRef(0)
+  const lastDirRef = useRef(0)
+  const transitionStartRef = useRef(0)
+  const accumDeltaRef = useRef(0)
+  const transitionTimerRef = useRef<number | null>(null)
 
   const cinemaItems = useMemo<CinemaMediaItem[]>(() => {
     const reels: CinemaMediaItem[] = content.reels.slice(0, 3).map((item) => ({
@@ -191,114 +113,201 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Enable Lenis + 1-beat-per-gesture wheel controller only on fine-pointer desktops
+  // Lock body scroll on desktop home stage
   useEffect(() => {
-    if (pathname !== '/' || !isDesktop) return
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches
-    if (!isFinePointer) return
-
-    const lenis = new Lenis({
-      lerp: 0.1,
-      smoothWheel: true,
-      syncTouch: false,
-    })
-    lenisRef.current = lenis
-
-    let rafId = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      rafId = window.requestAnimationFrame(raf)
+    if (pathname === '/' && isDesktop) {
+      document.body.classList.add('overflow-hidden')
+      window.scrollTo(0, 0)
+      return () => {
+        document.body.classList.remove('overflow-hidden')
+      }
     }
-    rafId = window.requestAnimationFrame(raf)
+    document.body.classList.remove('overflow-hidden')
+  }, [pathname, isDesktop])
 
-    let gestureLocked = false
-    let lastWheelTime = 0
-    let transitionStartTime = 0
+  // Clear transition timer on unmount
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current)
+      }
+    }
+  }, [])
+
+  const scheduleUnlock = useCallback((prevScene: number, nextScene: number) => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current)
+    }
+    const sameGroup = getSceneGroup(prevScene) === getSceneGroup(nextScene)
+    const lockMs = sameGroup ? 620 : 920
+    transitionTimerRef.current = window.setTimeout(() => {
+      isTransitioningRef.current = false
+      transitionTimerRef.current = null
+    }, lockMs)
+  }, [])
+
+  const goToScene = useCallback(
+    (targetIndex: number) => {
+      if (isTransitioningRef.current) return
+      const next = Math.max(0, Math.min(TOTAL_SCENES - 1, targetIndex))
+      const prev = sceneRef.current
+      if (next === prev) return
+
+      sceneRef.current = next
+      setScene(next)
+      accumDeltaRef.current = 0
+      isTransitioningRef.current = true
+      transitionStartRef.current = performance.now()
+      scheduleUnlock(prev, next)
+    },
+    [scheduleUnlock],
+  )
+
+  // Global wheel anti-inertia controller (desktop only, paused when modal open)
+  useEffect(() => {
+    if (pathname !== '/' || !isDesktop || isModalOpen) return
 
     const onWheel = (e: WheelEvent) => {
-      if (isModalOpenRef.current) return
-      if (Math.abs(e.deltaY) < 10) return
+      e.preventDefault()
+
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
 
       const now = performance.now()
-      if (gestureLocked) {
-        if (now - lastWheelTime > 160 && now - transitionStartTime >= 700) {
-          gestureLocked = false
-        } else {
-          e.preventDefault()
-          lastWheelTime = now
+      const deltaY = e.deltaY
+      const abs = Math.abs(deltaY)
+      const dir = Math.sign(deltaY)
+      const dt = now - lastWheelTimeRef.current
+      const dirChanged =
+        dir !== 0 && lastDirRef.current !== 0 && dir !== lastDirRef.current
+
+      if (dirChanged || dt > 160) {
+        accumDeltaRef.current = 0
+      }
+
+      if (
+        gestureConsumedRef.current &&
+        (dt > 260 ||
+          (dirChanged && abs > 15) ||
+          (abs > lastAbsDeltaRef.current * 1.9 + 25 &&
+            dt > 60 &&
+            now - transitionStartRef.current > 900))
+      ) {
+        gestureConsumedRef.current = false
+      }
+
+      lastWheelTimeRef.current = now
+      lastAbsDeltaRef.current = abs
+
+      if (gestureConsumedRef.current || isTransitioningRef.current) return
+      if (abs < 6) return
+
+      accumDeltaRef.current += deltaY
+      if (Math.abs(accumDeltaRef.current) >= 24) {
+        const stepDir = Math.sign(accumDeltaRef.current)
+        const prev = sceneRef.current
+        const next = Math.max(0, Math.min(TOTAL_SCENES - 1, prev + stepDir))
+        accumDeltaRef.current = 0
+
+        if (next !== prev) {
+          sceneRef.current = next
+          setScene(next)
+          gestureConsumedRef.current = true
+          isTransitioningRef.current = true
+          lastDirRef.current = stepDir
+          transitionStartRef.current = now
+          scheduleUnlock(prev, next)
+        }
+      }
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    return () => {
+      window.removeEventListener('wheel', onWheel, { capture: true })
+    }
+  }, [pathname, isDesktop, isModalOpen, scheduleUnlock])
+
+  // Keyboard navigation (desktop only, paused when modal open or input focused)
+  useEffect(() => {
+    if (pathname !== '/' || !isDesktop || isModalOpen) return
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+
+      const target = e.target as HTMLElement | null
+      if (target) {
+        const tag = target.tagName
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable
+        ) {
           return
         }
       }
 
-      const beats = getScrollBeats()
-      if (beats.length === 0) return
-
-      e.preventDefault()
-      const currentIdx = getNearestBeatIndex(beats, window.scrollY)
-      const baseIdx = Math.abs(beats[currentBeatRef.current] - window.scrollY) < 60
-        ? currentBeatRef.current
-        : currentIdx
-      const nextIdx = Math.max(
-        0,
-        Math.min(beats.length - 1, baseIdx + Math.sign(e.deltaY)),
-      )
-
-      currentBeatRef.current = nextIdx
-      gestureLocked = true
-      transitionStartTime = now
-      lastWheelTime = now
-
-      lenis.scrollTo(beats[nextIdx], {
-        duration: BEAT_DURATION,
-        easing: BEAT_EASING,
-        lock: true,
-        force: true,
-      })
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault()
+        goToScene(sceneRef.current + 1)
+        return
+      }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault()
+        goToScene(sceneRef.current - 1)
+        return
+      }
+      if (e.code === 'Space' || e.key === ' ') {
+        if (target?.closest('button, a')) return
+        e.preventDefault()
+        goToScene(sceneRef.current + 1)
+        return
+      }
+      if (e.key === 'Home') {
+        e.preventDefault()
+        goToScene(0)
+        return
+      }
+      if (e.key === 'End') {
+        e.preventDefault()
+        goToScene(TOTAL_SCENES - 1)
+      }
     }
 
-    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [pathname, isDesktop, isModalOpen, goToScene])
 
-    return () => {
-      window.removeEventListener('wheel', onWheel, { capture: true })
-      window.cancelAnimationFrame(rafId)
-      lenis.destroy()
-      lenisRef.current = null
-    }
-  }, [pathname, isDesktop])
-
-  // Pause/resume Lenis when Cinema Modal opens/closes
-  useEffect(() => {
-    const lenis = lenisRef.current
-    if (!lenis) return
-    if (isModalOpen) {
-      lenis.stop()
-    } else {
-      lenis.start()
-    }
-  }, [isModalOpen])
-
-  const handleNavigate = useCallback((sectionId: string) => {
-    const target = getAnchorTargetY(sectionId)
-    if (!target) return
-
-    if (target.beatIndex !== null) {
-      currentBeatRef.current = target.beatIndex
-    }
-
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target.y, {
-        duration: BEAT_DURATION,
-        easing: BEAT_EASING,
-        lock: true,
-        force: true,
-      })
-    } else {
-      window.scrollTo({ top: target.y, behavior: 'smooth' })
-    }
-  }, [])
+  const handleNavigate = useCallback(
+    (sectionId: string) => {
+      if (isDesktop) {
+        const map: Record<string, number> = {
+          reels: 0,
+          landscape: 3,
+          about: 5,
+          clients: 6,
+          packages: 7,
+          contacts: 8,
+        }
+        const targetScene = map[sectionId]
+        if (targetScene !== undefined) {
+          goToScene(targetScene)
+        }
+        return
+      }
+      const el = document.getElementById(sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+      }
+    },
+    [isDesktop, goToScene],
+  )
 
   const handleTogglePackage = useCallback((name: string) => {
     setSelectedPackage((prev) => (prev === name ? null : name))
+  }, [])
+
+  const handleOpenVideo = useCallback((index: number) => {
+    setModalIndex(index)
   }, [])
 
   const handleOpenReel = useCallback((index: number) => {
@@ -319,12 +328,20 @@ export function App() {
   const handleGoHome = useCallback(() => {
     window.history.pushState({}, '', '/')
     setPathname('/')
+    sceneRef.current = 0
+    setScene(0)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip bg-[#050505] text-[#F2F0EB]">
+      <div
+        className={
+          pathname === '/' && isDesktop
+            ? 'relative h-screen w-screen overflow-hidden bg-[#050505] text-[#F2F0EB]'
+            : 'relative min-h-screen overflow-x-clip bg-[#050505] text-[#F2F0EB]'
+        }
+      >
         <div aria-hidden="true" className="film-grain" />
 
         {pathname !== '/' ? (
@@ -332,51 +349,40 @@ export function App() {
         ) : (
           <>
             <Navbar brand={content.brand} onNavigate={handleNavigate} />
-            {isDesktop && <GlassSideNav onNavigate={handleNavigate} />}
 
-            <main className="overflow-x-clip">
-              {isDesktop ? (
-                <>
-                  <ActOpeningStage
-                    reels={content.reels}
-                    copy={content.scrollytelling}
-                    contact={content.contact}
-                    showcase={content.landscapeShowcase}
+            {isDesktop ? (
+              <>
+                <GlassSideNav scene={scene} onSelectScene={goToScene} />
+                <DesktopSceneStage
+                  scene={scene}
+                  content={content}
+                  isModalOpen={isModalOpen}
+                  onOpenVideo={handleOpenVideo}
+                  selectedPackage={selectedPackage}
+                  onSelectPackage={handleTogglePackage}
+                />
+              </>
+            ) : (
+              <>
+                <main className="overflow-x-clip">
+                  <MobileExperience
+                    content={content}
                     selectedPackage={selectedPackage}
-                    isModalOpen={isModalOpen}
+                    onTogglePackage={handleTogglePackage}
                     onOpenReel={handleOpenReel}
                     onOpenLandscape={handleOpenLandscape}
                   />
-                  <ActThreeClientsPackages
-                    about={content.about}
-                    sectionTitle={content.collaborations.sectionTitle}
-                    collaborations={content.collaborations.items}
-                    packages={content.packages}
+                  <MobileContactsSection
                     contact={content.contact}
                     selectedPackage={selectedPackage}
-                    onTogglePackage={handleTogglePackage}
                   />
-                </>
-              ) : (
-                <MobileExperience
-                  content={content}
+                </main>
+                <Footer
+                  contact={content.contact}
                   selectedPackage={selectedPackage}
-                  onTogglePackage={handleTogglePackage}
-                  onOpenReel={handleOpenReel}
-                  onOpenLandscape={handleOpenLandscape}
                 />
-              )}
-
-              <ContactsSection
-                contact={content.contact}
-                selectedPackage={selectedPackage}
-              />
-            </main>
-
-            <Footer
-              contact={content.contact}
-              selectedPackage={selectedPackage}
-            />
+              </>
+            )}
 
             <CinemaModal
               items={cinemaItems}
