@@ -1,11 +1,19 @@
+import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 interface NavbarProps {
   brand: string
   onNavigate: (sectionId: string) => void
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
 }
 
-export function Navbar({ brand, onNavigate }: NavbarProps) {
+export function Navbar({
+  brand,
+  onNavigate,
+  theme,
+  onToggleTheme,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -31,12 +39,33 @@ export function Navbar({ brand, onNavigate }: NavbarProps) {
             e.preventDefault()
             onNavigate('reels')
           }}
-          className={`text-[11px] font-medium tracking-[0.22em] text-[#F2F0EB]/80 uppercase transition-colors hover:text-[#F2F0EB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F0EB]/60 ${
+          className={`text-[11px] font-medium tracking-[0.22em] text-[var(--ink-primary)]/80 uppercase transition-colors hover:text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ink-primary)]/60 ${
             scrolled ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >
           {brand}
         </a>
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label="Toggle color theme"
+          className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 py-1.5 text-[11px] tracking-[0.14em] text-[var(--ink-primary)] uppercase shadow-[var(--glass-shadow)] backdrop-blur-xl transition-colors duration-200 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ink-primary)]/60 ${
+            scrolled ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+        >
+          {theme === 'dark' ? (
+            <>
+              <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Light</span>
+            </>
+          ) : (
+            <>
+              <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Dark</span>
+            </>
+          )}
+        </button>
       </nav>
     </header>
   )

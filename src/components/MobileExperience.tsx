@@ -32,7 +32,7 @@ export function MobileExperience({
   )
 
   return (
-    <div className="bg-[#050505] text-[#F2F0EB]">
+    <div className="bg-[var(--bg-cinema)] text-[var(--ink-primary)]">
       {/* Opening + 3 Reels */}
       <section id="reels" className="px-5 pt-22 pb-16">
         <motion.div
@@ -40,13 +40,13 @@ export function MobileExperience({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <h1 className="text-[clamp(2rem,9vw,3rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+          <h1 className="text-[clamp(2rem,9vw,3rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
             {content.scrollytelling.leftTitle}
           </h1>
-          <p className="mt-2.5 text-sm text-[#8A8A8A]">
+          <p className="mt-2.5 text-sm text-[var(--ink-secondary)]">
             {content.scrollytelling.leftSubtitle}
           </p>
-          <p className="mt-4 max-w-[34ch] text-base leading-snug text-[#F2F0EB]/88">
+          <p className="mt-4 max-w-[34ch] text-base leading-snug text-[var(--ink-primary)]/88">
             {content.scrollytelling.rightCopy}
           </p>
         </motion.div>
@@ -68,7 +68,7 @@ export function MobileExperience({
                 }}
                 onClick={() => onOpenReel(index)}
                 aria-label={`Watch ${reel.title} with sound`}
-                className="group relative aspect-[9/16] w-full overflow-hidden rounded-[4px] border border-[#F2F0EB]/16 bg-[#0C0C0C] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB]"
+                className="group relative aspect-[9/16] w-full overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
                 {!hasError ? (
                   <video
@@ -88,13 +88,13 @@ export function MobileExperience({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#0C0C0C]">
-                    <Play className="h-6 w-6 text-[#8A8A8A]" />
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--surface-panel)]">
+                    <Play className="h-6 w-6 text-[var(--ink-secondary)]" />
                   </div>
                 )}
 
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F2F0EB]/40 bg-[#050505]/55 text-[#F2F0EB] backdrop-blur-sm">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F2F0EB]/40 bg-black/65 text-[#F2F0EB] backdrop-blur-sm">
                     <Play className="ml-0.5 h-4 w-4 fill-current" />
                   </span>
                 </div>
@@ -113,7 +113,7 @@ export function MobileExperience({
       {/* 16:9 Showcase */}
       <section
         id="landscape"
-        className="border-t border-[#F2F0EB]/12 px-5 py-16"
+        className="border-t border-[var(--hairline)] px-5 py-16"
       >
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -122,10 +122,10 @@ export function MobileExperience({
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="mb-8"
         >
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
             {content.landscapeShowcase.centerTitle}
           </h2>
-          <p className="mt-1.5 font-mono text-[11px] tracking-[0.22em] text-[#8A8A8A] uppercase">
+          <p className="mt-1.5 font-mono text-[11px] tracking-[0.22em] text-[var(--ink-secondary)] uppercase">
             {content.landscapeShowcase.centerSubtitle}
           </p>
         </motion.div>
@@ -142,7 +142,7 @@ export function MobileExperience({
                 viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => onOpenLandscape(index)}
-                className="relative block aspect-video w-full overflow-hidden rounded-[4px] border border-[#F2F0EB]/14 bg-[#0C0C0C] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB]"
+                className="relative block aspect-video w-full overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
               >
                 {hasVideo ? (
                   <video
@@ -158,19 +158,19 @@ export function MobileExperience({
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col justify-between p-4">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#8A8A8A] uppercase">
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--ink-secondary)] uppercase">
                       16:9 • SLOT {String(index + 1).padStart(2, '0')}
                     </span>
                     <div className="flex items-center justify-center">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F2F0EB]/20 text-[#8A8A8A]">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-[var(--ink-secondary)]">
                         <Play className="ml-0.5 h-4 w-4" />
                       </span>
                     </div>
-                    <div className="border-t border-[#F2F0EB]/10 pt-2.5">
-                      <p className="truncate text-sm font-medium text-[#F2F0EB]">
+                    <div className="border-t border-[var(--hairline)] pt-2.5">
+                      <p className="truncate text-sm font-medium text-[var(--ink-primary)]">
                         {item.title}
                       </p>
-                      <p className="font-mono text-[10px] tracking-[0.16em] text-[#8A8A8A] uppercase">
+                      <p className="font-mono text-[10px] tracking-[0.16em] text-[var(--ink-secondary)] uppercase">
                         {item.category}
                       </p>
                     </div>
@@ -186,8 +186,8 @@ export function MobileExperience({
       <AboutSection about={content.about} />
 
       {/* Collaborations */}
-      <section id="clients" className="border-t border-[#F2F0EB]/12 px-5 py-16">
-        <span className="font-mono text-[11px] tracking-[0.24em] text-[#8A8A8A] uppercase">
+      <section id="clients" className="border-t border-[var(--hairline)] px-5 py-16">
+        <span className="font-mono text-[11px] tracking-[0.24em] text-[var(--ink-secondary)] uppercase">
           {content.collaborations.sectionTitle}
         </span>
 
@@ -206,14 +206,18 @@ export function MobileExperience({
                   src={collab.logoSrc}
                   alt={collab.name}
                   loading="lazy"
-                  className="max-h-16 w-auto max-w-[200px] object-contain opacity-80 grayscale"
+                  className={`max-h-16 w-auto max-w-[200px] object-contain opacity-80 grayscale ${
+                    collab.logoSrc.includes('andreabonetti')
+                      ? 'logo-auto-invert'
+                      : ''
+                  }`}
                 />
               </div>
-              <p className="mt-4 text-base font-medium text-[#F2F0EB]">
+              <p className="mt-4 text-base font-medium text-[var(--ink-primary)]">
                 {collab.name}
               </p>
               {collab.role && (
-                <p className="mt-1 max-w-[28ch] text-xs text-[#8A8A8A]">
+                <p className="mt-1 max-w-[28ch] text-xs text-[var(--ink-secondary)]">
                   {collab.role}
                 </p>
               )}
@@ -225,18 +229,18 @@ export function MobileExperience({
       {/* Packages */}
       <section
         id="packages"
-        className="border-t border-[#F2F0EB]/12 px-5 pt-16 pb-12"
+        className="border-t border-[var(--hairline)] px-5 pt-16 pb-12"
       >
-        <div className="mb-8 flex items-end justify-between border-b border-[#F2F0EB]/14 pb-4">
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+        <div className="mb-8 flex items-end justify-between border-b border-[var(--hairline)] pb-4">
+          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
             Packages
           </h2>
-          <span className="font-mono text-[10px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+          <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
             Custom Quotes
           </span>
         </div>
 
-        <div className="divide-y divide-[#F2F0EB]/14 border-b border-[#F2F0EB]/14">
+        <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
           {content.packages.map((pkg, index) => {
             const { num, label } = splitPackageName(pkg.name, index)
             const isSelected = selectedPackage === pkg.name
@@ -249,33 +253,33 @@ export function MobileExperience({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className={`py-7 ${isSelected ? 'bg-[#0A0A0A] px-3 -mx-3' : ''}`}
+                className={`py-7 ${isSelected ? 'bg-[var(--surface-panel)] px-3 -mx-3' : ''}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-[#8A8A8A] tabular-nums">
+                  <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--ink-secondary)] tabular-nums">
                     {num}
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
                     {pkg.price}
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-xl font-medium tracking-tight text-[#F2F0EB]">
+                <h3 className="mt-3 text-xl font-medium tracking-tight text-[var(--ink-primary)]">
                   {label}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#8A8A8A]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {pkg.subtitle}
                 </p>
 
-                <ul className="mt-5 space-y-2 border-t border-[#F2F0EB]/10 pt-4">
+                <ul className="mt-5 space-y-2 border-t border-[var(--hairline)] pt-4">
                   {pkg.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F2F0EB]/82"
+                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--ink-primary)]/82"
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8A8A8A]"
+                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--ink-muted)]"
                       />
                       <span>{feature}</span>
                     </li>
@@ -287,7 +291,7 @@ export function MobileExperience({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#25D366]/60 bg-[#0A0A0A] px-4 text-xs font-medium text-[#F2F0EB] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#050505]"
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)]"
                   >
                     <span>Inquire on WhatsApp</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -299,8 +303,8 @@ export function MobileExperience({
                     onClick={() => onTogglePackage(pkg.name)}
                     className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[4px] border px-3.5 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors ${
                       isSelected
-                        ? 'border-[#F2F0EB] bg-[#F2F0EB] text-[#050505]'
-                        : 'border-[#F2F0EB]/18 text-[#8A8A8A]'
+                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-cinema)]'
+                        : 'border-[var(--hairline-strong)] text-[var(--ink-secondary)]'
                     }`}
                   >
                     {isSelected && <Check className="h-3 w-3" />}

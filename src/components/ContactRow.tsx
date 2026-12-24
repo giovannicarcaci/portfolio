@@ -69,9 +69,9 @@ export function ContactRow({
         rel="noopener noreferrer"
         tabIndex={interactive ? 0 : -1}
         aria-label={`WhatsApp ${contact.whatsappNumber}`}
-        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[#25D366]/60 bg-[#0A0A0A] px-5 text-xs font-medium tracking-[0.06em] text-[#F2F0EB] transition-colors duration-200 hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-5 text-xs font-medium tracking-[0.06em] text-[var(--wa-ink)] transition-colors duration-200 hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wa-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)]"
       >
-        <WhatsappIcon className="h-4 w-4 shrink-0 text-[#25D366] transition-colors duration-200 group-hover:text-[#050505]" />
+        <WhatsappIcon className="h-4 w-4 shrink-0 text-[var(--wa-ink)] transition-colors duration-200 group-hover:text-[var(--wa-hover-ink)]" />
         <span className="grid place-items-center whitespace-nowrap tabular-nums">
           <span className="col-start-1 row-start-1 transition-opacity duration-200 group-hover:opacity-0">
             WhatsApp
@@ -87,10 +87,10 @@ export function ContactRow({
         target="_blank"
         rel="noopener noreferrer"
         tabIndex={interactive ? 0 : -1}
-        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[#A855F7]/60 bg-[#0A0A0A] px-5 text-xs font-medium tracking-[0.06em] text-[#F2F0EB] transition-colors duration-200 hover:border-[#A855F7] hover:bg-[#A855F7] hover:font-semibold hover:text-[#050505] hover:shadow-[0_0_24px_rgba(168,85,247,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[var(--ig-border)] bg-[var(--surface-elevated)] px-5 text-xs font-medium tracking-[0.06em] text-[var(--ig-ink)] transition-colors duration-200 hover:border-[var(--ig-fill)] hover:bg-[var(--ig-fill)] hover:font-semibold hover:text-[var(--ig-hover-ink)] hover:shadow-[0_0_24px_rgba(168,85,247,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ig-fill)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)]"
       >
-        <InstagramIcon className="h-4 w-4 shrink-0 text-[#A855F7] transition-colors duration-200 group-hover:text-[#050505]" />
-        <span className="whitespace-nowrap transition-colors duration-200 group-hover:text-[#050505]">
+        <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--ig-ink)] transition-colors duration-200 group-hover:text-[var(--ig-hover-ink)]" />
+        <span className="whitespace-nowrap transition-colors duration-200 group-hover:text-[var(--ig-hover-ink)]">
           {contact.instagramHandle}
         </span>
       </a>
@@ -99,17 +99,17 @@ export function ContactRow({
         <a
           href={`mailto:${contact.email}`}
           tabIndex={interactive ? 0 : -1}
-          className="inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[#F2F0EB]/18 bg-[#0A0A0A] px-5 text-xs font-medium tracking-[0.06em] text-[#F2F0EB] transition-colors duration-200 hover:border-[#F2F0EB]/60 hover:bg-[#F2F0EB]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+          className="inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--surface-elevated)] px-5 text-xs font-medium tracking-[0.06em] text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--ink-primary)]/60 hover:bg-[var(--glass-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)]"
         >
-          <Mail className="h-4 w-4 shrink-0 text-[#F2F0EB]/80" />
+          <Mail className="h-4 w-4 shrink-0 text-[var(--ink-primary)]/80" />
           <span className="whitespace-nowrap">{contact.email}</span>
         </a>
       ) : (
         <div
           aria-disabled="true"
-          className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2.5 rounded-[4px] border border-[#F2F0EB]/10 bg-[#0A0A0A]/60 px-5 text-xs font-medium tracking-[0.06em] text-[#8A8A8A]"
+          className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2.5 rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-elevated)]/60 px-5 text-xs font-medium tracking-[0.06em] text-[var(--ink-muted)]"
         >
-          <Mail className="h-4 w-4 shrink-0 text-[#8A8A8A]/70" />
+          <Mail className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
           <span className="whitespace-nowrap">Email: coming soon</span>
         </div>
       )}

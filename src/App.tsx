@@ -44,16 +44,16 @@ function MobileContactsSection({
     <section
       id="contacts"
       aria-label="Contacts"
-      className="flex min-h-[75vh] items-center justify-center bg-[#050505] px-5 py-20 sm:px-8"
+      className="flex min-h-[75vh] items-center justify-center bg-[var(--bg-cinema)] px-5 py-20 text-[var(--ink-primary)] sm:px-8"
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+        <span className="font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase">
           Contacts
         </span>
-        <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+        <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
           Let&apos;s work together
         </h2>
-        <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#8A8A8A]">
+        <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
           Available for short-form reels, YouTube long-form, events, and
           commercial post-production.
         </p>
@@ -74,6 +74,12 @@ export function App() {
   const [scene, setScene] = useState(0)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark'
+    return localStorage.getItem('portfolio-theme') === 'light'
+      ? 'light'
+      : 'dark'
+  })
 
   const isModalOpen = modalIndex !== null
 
@@ -104,6 +110,15 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = 'en'
   }, [])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('portfolio-theme', theme)
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#F4F1EA' : '#050505')
+    }
+  }, [theme])
 
   useEffect(() => {
     sceneRef.current = scene
@@ -316,6 +331,10 @@ export function App() {
     setModalIndex(null)
   }, [])
 
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }, [])
+
   const handleGoHome = useCallback(() => {
     window.history.pushState({}, '', '/')
     setPathname('/')
@@ -329,8 +348,8 @@ export function App() {
       <div
         className={
           pathname === '/' && isDesktop
-            ? 'relative h-screen w-screen overflow-hidden bg-[#050505] text-[#F2F0EB]'
-            : 'relative min-h-screen overflow-x-clip bg-[#050505] text-[#F2F0EB]'
+            ? 'relative h-screen w-screen overflow-hidden bg-[var(--bg-cinema)] text-[var(--ink-primary)]'
+            : 'relative min-h-screen overflow-x-clip bg-[var(--bg-cinema)] text-[var(--ink-primary)]'
         }
       >
         <div aria-hidden="true" className="film-grain" />
@@ -339,7 +358,12 @@ export function App() {
           <NotFound onGoHome={handleGoHome} />
         ) : (
           <>
-            <Navbar brand={content.brand} onNavigate={handleNavigate} />
+            <Navbar
+              brand={content.brand}
+              onNavigate={handleNavigate}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+            />
 
             {isDesktop ? (
               <>

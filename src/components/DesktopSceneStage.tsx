@@ -135,7 +135,7 @@ export function DesktopSceneStage({
   }
 
   return (
-    <main className="relative h-full w-full overflow-hidden bg-[#050505]">
+    <main className="relative h-full w-full overflow-hidden bg-[var(--bg-cinema)]">
       <AnimatePresence mode="wait">
         {/* ================= GROUP A: REELS (scenes 0, 1, 2) ================= */}
         {group === 'reels' && (
@@ -164,11 +164,11 @@ export function DesktopSceneStage({
               >
                 <h1
                   style={{ fontFamily: 'var(--font-display)' }}
-                  className="text-4xl leading-[0.98] font-normal tracking-[-0.015em] text-[#F2F0EB] xl:text-[3.4rem]"
+                  className="text-4xl leading-[0.98] font-normal tracking-[-0.015em] text-[var(--ink-primary)] xl:text-[3.4rem]"
                 >
                   {content.scrollytelling.leftTitle}
                 </h1>
-                <p className="mt-3 max-w-[26ch] text-sm leading-relaxed tracking-[0.01em] text-[#A0A0A0] xl:text-[15px]">
+                <p className="mt-3 max-w-[26ch] text-sm leading-relaxed tracking-[0.01em] text-[var(--ink-secondary)] xl:text-[15px]">
                   {content.scrollytelling.leftSubtitle}
                 </p>
               </motion.div>
@@ -221,7 +221,7 @@ export function DesktopSceneStage({
                         onMouseLeave={() => handleReelMouseLeave(reel.id)}
                         onClick={() => onOpenVideo(index)}
                         aria-label={`Play ${reel.title} with sound`}
-                        className="group relative block aspect-[9/16] w-[min(21.4vh,15.5vw)] shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-[#F2F0EB]/14 bg-[#0C0C0C] text-left transition-colors duration-300 hover:border-[#F2F0EB]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505] lg:w-[min(23.6vh,15.5vw)] xl:w-[min(25.9vh,15.5vw)]"
+                        className="group relative block aspect-[9/16] w-[min(21.4vh,15.5vw)] shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)] lg:w-[min(23.6vh,15.5vw)] xl:w-[min(25.9vh,15.5vw)]"
                       >
                         {!hasError ? (
                           <video
@@ -252,8 +252,8 @@ export function DesktopSceneStage({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#0C0C0C]">
-                            <Play className="h-5 w-5 text-[#8A8A8A]" />
+                          <div className="flex h-full w-full items-center justify-center bg-[var(--surface-panel)]">
+                            <Play className="h-5 w-5 text-[var(--ink-secondary)]" />
                           </div>
                         )}
 
@@ -290,7 +290,7 @@ export function DesktopSceneStage({
                 transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
-                <p className="ml-auto max-w-[18ch] text-xl leading-[1.3] font-light tracking-[-0.01em] text-[#F2F0EB]/92 xl:text-2xl">
+                <p className="ml-auto max-w-[18ch] text-xl leading-[1.3] font-light tracking-[-0.01em] text-[var(--ink-primary)]/92 xl:text-2xl">
                   {content.scrollytelling.rightCopy}
                 </p>
               </motion.div>
@@ -336,10 +336,10 @@ export function DesktopSceneStage({
               aria-hidden="true"
               className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 will-change-transform"
             >
-              <span className="font-mono text-[10px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+              <span className="font-mono text-[10px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase">
                 Scroll
               </span>
-              <span className="h-6 w-px bg-gradient-to-b from-[#F2F0EB]/45 to-transparent" />
+              <span className="h-6 w-px bg-gradient-to-b from-[var(--ink-primary)]/45 to-transparent" />
             </motion.div>
           </motion.section>
         )}
@@ -367,10 +367,10 @@ export function DesktopSceneStage({
               transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center will-change-transform select-none"
             >
-              <h2 className="max-w-[12ch] text-[clamp(1.65rem,2.6vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+              <h2 className="max-w-[12ch] text-[clamp(1.65rem,2.6vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
                 {content.landscapeShowcase.centerTitle}
               </h2>
-              <p className="mt-3 font-mono text-[clamp(0.65rem,0.8vw,0.8rem)] tracking-[0.24em] text-[#8A8A8A] uppercase">
+              <p className="mt-3 font-mono text-[clamp(0.65rem,0.8vw,0.8rem)] tracking-[0.24em] text-[var(--ink-secondary)] uppercase">
                 {content.landscapeShowcase.centerSubtitle}
               </p>
             </motion.div>
@@ -433,7 +433,7 @@ export function DesktopSceneStage({
                       }}
                       onClick={() => onOpenVideo(reels.length + index)}
                       aria-label={`Open ${item.title}`}
-                      className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-[4px] border border-[#F2F0EB]/14 bg-[#0C0C0C] text-left transition-colors duration-300 hover:border-[#F2F0EB]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                      className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)]"
                     >
                       {hasVideo ? (
                         <video
@@ -458,28 +458,28 @@ export function DesktopSceneStage({
                       ) : (
                         <div className="flex h-full w-full flex-col justify-between p-5 sm:p-7">
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] tracking-[0.22em] text-[#8A8A8A] uppercase tabular-nums">
+                            <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--ink-secondary)] uppercase tabular-nums">
                               16:9 • SLOT {String(index + 1).padStart(2, '0')}
                             </span>
-                            <span className="h-px w-8 bg-[#F2F0EB]/18" />
+                            <span className="h-px w-8 bg-[var(--hairline-strong)]" />
                           </div>
 
                           <div className="flex flex-col items-center justify-center gap-2 text-center">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F2F0EB]/18 text-[#8A8A8A] transition-colors duration-200 group-hover:border-[#F2F0EB]/55 group-hover:text-[#F2F0EB]">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-[var(--ink-secondary)] transition-colors duration-200 group-hover:border-[var(--ink-primary)] group-hover:text-[var(--ink-primary)]">
                               <Play className="ml-0.5 h-4 w-4" />
                             </span>
                           </div>
 
-                          <div className="flex items-end justify-between gap-4 border-t border-[#F2F0EB]/10 pt-3.5">
+                          <div className="flex items-end justify-between gap-4 border-t border-[var(--hairline)] pt-3.5">
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-medium tracking-tight text-[#F2F0EB]">
+                              <p className="truncate text-sm font-medium tracking-tight text-[var(--ink-primary)]">
                                 {item.title}
                               </p>
-                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] text-[#8A8A8A] uppercase">
+                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-secondary)] uppercase">
                                 {item.category}
                               </p>
                             </div>
-                            <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-[#8A8A8A] uppercase">
+                            <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-secondary)] uppercase">
                               Ready
                             </span>
                           </div>
@@ -534,10 +534,10 @@ export function DesktopSceneStage({
                 transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
-                <span className="block font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+                <span className="block font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase">
                   {content.about.title}
                 </span>
-                <h2 className="mt-7 max-w-[17ch] text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+                <h2 className="mt-7 max-w-[17ch] text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
                   {content.about.headline}
                 </h2>
               </motion.div>
@@ -551,9 +551,9 @@ export function DesktopSceneStage({
                   transition: { duration: 0.24, ease: CINEMA_EASE },
                 }}
                 transition={{ duration: 0.42, ease: CINEMA_EASE }}
-                className="flex flex-col justify-between gap-9 border-l border-[#F2F0EB]/12 pl-12 will-change-transform"
+                className="flex flex-col justify-between gap-9 border-l border-[var(--hairline)] pl-12 will-change-transform"
               >
-                <p className="max-w-[50ch] text-sm leading-[1.8] text-[#8A8A8A] xl:text-[15px]">
+                <p className="max-w-[50ch] text-sm leading-[1.8] text-[var(--ink-secondary)] xl:text-[15px]">
                   {content.about.bio}
                 </p>
 
@@ -561,11 +561,11 @@ export function DesktopSceneStage({
                   {content.about.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-[#F2F0EB]/88"
+                      className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink-primary)]/88"
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-2.5 h-px w-4 shrink-0 bg-[#F2F0EB]/40"
+                        className="mt-2.5 h-px w-4 shrink-0 bg-[var(--ink-primary)]/40"
                       />
                       <span>{item}</span>
                     </li>
@@ -579,16 +579,16 @@ export function DesktopSceneStage({
                       className="flex items-baseline justify-between gap-4 py-1"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="text-sm font-medium tracking-tight text-[#F2F0EB]">
+                        <span className="text-sm font-medium tracking-tight text-[var(--ink-primary)]">
                           {sw.name}
                         </span>
                         {sw.primary && (
-                          <span className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+                          <span className="font-mono text-[9px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
                             Primary
                           </span>
                         )}
                       </div>
-                      <p className="text-right text-xs text-[#8A8A8A]">
+                      <p className="text-right text-xs text-[var(--ink-secondary)]">
                         {sw.role}
                       </p>
                     </div>
@@ -615,7 +615,7 @@ export function DesktopSceneStage({
                 transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
               transition={{ duration: 0.42, ease: CINEMA_EASE }}
-              className="mb-12 font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase will-change-transform"
+              className="mb-12 font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase will-change-transform"
             >
               {content.collaborations.sectionTitle}
             </motion.span>
@@ -642,14 +642,18 @@ export function DesktopSceneStage({
                         alt={collab.name}
                         loading="eager"
                         decoding="async"
-                        className="max-h-20 w-auto max-w-[240px] object-contain sm:max-h-24"
+                        className={`max-h-20 w-auto max-w-[240px] object-contain sm:max-h-24 ${
+                          collab.logoSrc.includes('andreabonetti')
+                            ? 'logo-auto-invert'
+                            : ''
+                        }`}
                       />
                     </div>
-                    <p className="mt-5 text-base font-medium tracking-tight text-[#F2F0EB]">
+                    <p className="mt-5 text-base font-medium tracking-tight text-[var(--ink-primary)]">
                       {collab.name}
                     </p>
                     {collab.role && (
-                      <p className="mt-1.5 max-w-[26ch] text-xs leading-relaxed text-[#8A8A8A]">
+                      <p className="mt-1.5 max-w-[26ch] text-xs leading-relaxed text-[var(--ink-secondary)]">
                         {collab.role}
                       </p>
                     )}
@@ -677,17 +681,17 @@ export function DesktopSceneStage({
                 initial={{ y: 44, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ duration: 0.42, ease: CINEMA_EASE }}
-                className="mb-8 flex items-end justify-between border-b border-[#F2F0EB]/14 pb-4 will-change-transform"
+                className="mb-8 flex items-end justify-between border-b border-[var(--hairline)] pb-4 will-change-transform"
               >
-                <h2 className="text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+                <h2 className="text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
                   Packages
                 </h2>
-                <span className="font-mono text-[11px] tracking-[0.22em] text-[#8A8A8A] uppercase">
+                <span className="font-mono text-[11px] tracking-[0.22em] text-[var(--ink-secondary)] uppercase">
                   Post-Production • Custom Quotes
                 </span>
               </motion.div>
 
-              <div className="grid grid-cols-3 border-b border-[#F2F0EB]/14">
+              <div className="grid grid-cols-3 border-b border-[var(--hairline)]">
                 {content.packages.map((pkg, index) => {
                   const { num, label } = splitPackageName(pkg.name, index)
                   const isSelected = selectedPackage === pkg.name
@@ -706,38 +710,38 @@ export function DesktopSceneStage({
                         delay: index * 0.06,
                         ease: CINEMA_EASE,
                       }}
-                      className={`flex flex-col justify-between bg-[#050505] py-7 pr-6 transition-colors duration-200 will-change-transform lg:py-8 xl:py-10 ${
+                      className={`flex flex-col justify-between bg-[var(--bg-cinema)] py-7 pr-6 transition-colors duration-200 will-change-transform lg:py-8 xl:py-10 ${
                         index > 0
-                          ? 'border-l border-[#F2F0EB]/14 pl-6 xl:pl-8'
+                          ? 'border-l border-[var(--hairline)] pl-6 xl:pl-8'
                           : 'xl:pr-8'
-                      } ${isSelected ? 'bg-[#0A0A0A]' : ''}`}
+                      } ${isSelected ? 'bg-[var(--surface-panel)]' : ''}`}
                     >
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[11px] tracking-[0.2em] text-[#8A8A8A] tabular-nums">
+                          <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--ink-secondary)] tabular-nums">
                             {num}
                           </span>
-                          <span className="font-mono text-[10px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+                          <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
                             {pkg.price}
                           </span>
                         </div>
 
-                        <h3 className="mt-4 text-[clamp(1.15rem,1.45vw,1.5rem)] font-medium tracking-[-0.02em] text-[#F2F0EB]">
+                        <h3 className="mt-4 text-[clamp(1.15rem,1.45vw,1.5rem)] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
                           {label}
                         </h3>
-                        <p className="mt-2.5 text-xs leading-relaxed text-[#8A8A8A] xl:text-sm">
+                        <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)] xl:text-sm">
                           {pkg.subtitle}
                         </p>
 
-                        <ul className="mt-6 space-y-2.5 border-t border-[#F2F0EB]/10 pt-5">
+                        <ul className="mt-6 space-y-2.5 border-t border-[var(--hairline)] pt-5">
                           {pkg.features.map((feature) => (
                             <li
                               key={feature}
-                              className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F2F0EB]/82"
+                              className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--ink-primary)]/82"
                             >
                               <span
                                 aria-hidden="true"
-                                className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8A8A8A]"
+                                className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--ink-muted)]"
                               />
                               <span>{feature}</span>
                             </li>
@@ -750,7 +754,7 @@ export function DesktopSceneStage({
                           href={whatsappHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#25D366]/60 bg-[#0A0A0A] px-4 text-[11px] font-medium tracking-[0.08em] text-[#F2F0EB] transition-colors duration-200 hover:border-[#25D366] hover:bg-[#25D366] hover:text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+                          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-[11px] font-medium tracking-[0.08em] text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wa-fill)]"
                         >
                           <span>Inquire on WhatsApp</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -763,10 +767,10 @@ export function DesktopSceneStage({
                             isSelected ? `Deselect ${label}` : `Select ${label}`
                           }
                           onClick={() => onSelectPackage(pkg.name)}
-                          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] border px-3 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F0EB] ${
+                          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] border px-3 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
                             isSelected
-                              ? 'border-[#F2F0EB] bg-[#F2F0EB] text-[#050505]'
-                              : 'border-[#F2F0EB]/18 text-[#8A8A8A] hover:border-[#F2F0EB]/55 hover:text-[#F2F0EB]'
+                              ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-cinema)]'
+                              : 'border-[var(--hairline-strong)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
                           }`}
                         >
                           {isSelected && <Check className="h-3 w-3" />}
@@ -799,13 +803,13 @@ export function DesktopSceneStage({
               transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="mx-auto flex max-w-3xl flex-col items-center text-center will-change-transform"
             >
-              <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+              <span className="font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase">
                 Contacts
               </span>
-              <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+              <h2 className="mt-4 text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
                 Let&apos;s work together
               </h2>
-              <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[#8A8A8A]">
+              <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                 Available for short-form reels, YouTube long-form, events, and
                 commercial post-production.
               </p>

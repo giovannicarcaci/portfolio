@@ -10,15 +10,15 @@ export function Footer({ contact, selectedPackage }: FooterProps) {
   const whatsappHref = buildWhatsappHref(contact, selectedPackage)
 
   return (
-    <footer className="border-t border-[#F2F0EB]/12 bg-[#050505] px-5 py-6 sm:px-8">
-      <div className="mx-auto flex max-w-[1680px] flex-col items-center justify-between gap-3 text-[11px] tracking-[0.06em] text-[#8A8A8A] sm:flex-row">
+    <footer className="border-t border-[var(--hairline)] bg-[var(--bg-cinema)] px-5 py-6 sm:px-8">
+      <div className="mx-auto flex max-w-[1680px] flex-col items-center justify-between gap-3 text-[11px] tracking-[0.06em] text-[var(--ink-secondary)] sm:flex-row">
         <p>© 2026 Giovanni Carcaci — Video Editing &amp; Post-Production</p>
         <div className="flex flex-wrap items-center justify-center gap-5">
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[#25D366]"
+            className="transition-colors hover:text-[var(--wa-ink)]"
           >
             WhatsApp
           </a>
@@ -26,11 +26,11 @@ export function Footer({ contact, selectedPackage }: FooterProps) {
             href={contact.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[#F2F0EB]"
+            className="transition-colors hover:text-[var(--ink-primary)]"
           >
             Instagram
           </a>
-          <span className="cursor-default text-[#8A8A8A]/70">
+          <span className="cursor-default text-[var(--ink-muted)]">
             Email: coming soon
           </span>
         </div>

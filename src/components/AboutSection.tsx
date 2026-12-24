@@ -34,7 +34,7 @@ function AboutDesktopStage({ about }: { about: SiteContent['about'] }) {
       id="about"
       ref={wrapperRef}
       aria-label="About Giovanni Carcaci"
-      className="relative flex h-screen w-full items-center justify-center overflow-x-clip bg-[#050505] px-12 xl:px-24"
+      className="relative flex h-screen w-full items-center justify-center overflow-x-clip bg-[var(--bg-cinema)] px-12 xl:px-24"
     >
       <motion.div
         style={{ y: exitY, opacity: exitOpacity }}
@@ -44,19 +44,19 @@ function AboutDesktopStage({ about }: { about: SiteContent['about'] }) {
           style={{ x: leftX, opacity: leftOpacity }}
           className="will-change-transform"
         >
-          <span className="block font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
+          <span className="block font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase">
             {about.title}
           </span>
-          <h2 className="mt-7 max-w-[17ch] text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+          <h2 className="mt-7 max-w-[17ch] text-[clamp(2.1rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
             {about.headline}
           </h2>
         </motion.div>
 
         <motion.div
           style={{ x: rightX, opacity: rightOpacity }}
-          className="flex flex-col justify-between gap-9 border-l border-[#F2F0EB]/12 pl-12 will-change-transform"
+          className="flex flex-col justify-between gap-9 border-l border-[var(--hairline)] pl-12 will-change-transform"
         >
-          <p className="max-w-[50ch] text-sm leading-[1.8] text-[#8A8A8A] xl:text-[15px]">
+          <p className="max-w-[50ch] text-sm leading-[1.8] text-[var(--ink-secondary)] xl:text-[15px]">
             {about.bio}
           </p>
 
@@ -64,34 +64,34 @@ function AboutDesktopStage({ about }: { about: SiteContent['about'] }) {
             {about.highlights.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-3 text-sm leading-relaxed text-[#F2F0EB]/88"
+                className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink-primary)]/88"
               >
                 <span
                   aria-hidden="true"
-                  className="mt-2.5 h-px w-4 shrink-0 bg-[#F2F0EB]/40"
+                  className="mt-2.5 h-px w-4 shrink-0 bg-[var(--ink-primary)]/40"
                 />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
 
-          <div className="divide-y divide-[#F2F0EB]/12 border-t border-b border-[#F2F0EB]/12">
+          <div className="divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
             {about.software.map((sw) => (
               <div
                 key={sw.name}
                 className="flex items-baseline justify-between gap-4 py-3.5"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-sm font-medium tracking-tight text-[#F2F0EB]">
+                  <span className="text-sm font-medium tracking-tight text-[var(--ink-primary)]">
                     {sw.name}
                   </span>
                   {sw.primary && (
-                    <span className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+                    <span className="font-mono text-[9px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
                       Primary
                     </span>
                   )}
                 </div>
-                <p className="text-right text-xs text-[#8A8A8A]">{sw.role}</p>
+                <p className="text-right text-xs text-[var(--ink-secondary)]">{sw.role}</p>
               </div>
             ))}
           </div>
@@ -110,7 +110,7 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
     <section
       id="about"
       aria-label="About Giovanni Carcaci"
-      className="relative w-full bg-[#050505] px-5 py-24 sm:px-8 lg:px-16 lg:py-36 xl:px-24"
+      className="relative w-full bg-[var(--bg-cinema)] px-5 py-24 sm:px-8 lg:px-16 lg:py-36 xl:px-24"
     >
       <div className="mx-auto max-w-[1280px]">
         <motion.span
@@ -118,7 +118,7 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.9, ease: CINEMA_EASE }}
-          className="block font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase"
+          className="block font-mono text-[11px] tracking-[0.26em] text-[var(--ink-secondary)] uppercase"
         >
           {about.title}
         </motion.span>
@@ -130,7 +130,7 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.9, delay: 0.08, ease: CINEMA_EASE }}
-              className="max-w-[19ch] text-[clamp(1.85rem,3.4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]"
+              className="max-w-[19ch] text-[clamp(1.85rem,3.4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
             >
               {about.headline}
             </motion.h2>
@@ -139,13 +139,13 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.9, delay: 0.16, ease: CINEMA_EASE }}
-              className="mt-7 max-w-[54ch] text-sm leading-[1.8] text-[#8A8A8A] sm:text-base"
+              className="mt-7 max-w-[54ch] text-sm leading-[1.8] text-[var(--ink-secondary)] sm:text-base"
             >
               {about.bio}
             </motion.p>
           </div>
 
-          <div className="flex flex-col justify-between gap-10 lg:border-l lg:border-[#F2F0EB]/12 lg:pl-12">
+          <div className="flex flex-col justify-between gap-10 lg:border-l lg:border-[var(--hairline)] lg:pl-12">
             <motion.ul
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -156,11 +156,11 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
               {about.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 text-sm leading-relaxed text-[#F2F0EB]/88"
+                  className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink-primary)]/88"
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-2.5 h-px w-4 shrink-0 bg-[#F2F0EB]/40"
+                    className="mt-2.5 h-px w-4 shrink-0 bg-[var(--ink-primary)]/40"
                   />
                   <span>{item}</span>
                 </li>
@@ -172,7 +172,7 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.9, delay: 0.32, ease: CINEMA_EASE }}
-              className="divide-y divide-[#F2F0EB]/12 border-t border-b border-[#F2F0EB]/12"
+              className="divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]"
             >
               {about.software.map((sw) => (
                 <div
@@ -180,16 +180,16 @@ export function AboutSection({ about, scrollLinked = false }: AboutSectionProps)
                   className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-medium tracking-tight text-[#F2F0EB]">
+                    <span className="text-sm font-medium tracking-tight text-[var(--ink-primary)]">
                       {sw.name}
                     </span>
                     {sw.primary && (
-                      <span className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A8A] uppercase">
+                      <span className="font-mono text-[9px] tracking-[0.18em] text-[var(--ink-secondary)] uppercase">
                         Primary
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#8A8A8A] sm:text-right">
+                  <p className="text-xs text-[var(--ink-secondary)] sm:text-right">
                     {sw.role}
                   </p>
                 </div>

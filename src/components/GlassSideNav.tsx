@@ -28,7 +28,7 @@ export function GlassSideNav({ scene, onSelectScene }: GlassSideNavProps) {
       initial={false}
       animate={visible ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
       transition={{ duration: 0.45, ease: CINEMA_EASE }}
-      className={`fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/[0.15] bg-white/[0.06] px-2.5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl lg:flex ${
+      className={`fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 py-3 shadow-[var(--glass-shadow)] backdrop-blur-xl lg:flex ${
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >
@@ -51,7 +51,7 @@ export function GlassSideNav({ scene, onSelectScene }: GlassSideNavProps) {
               tabIndex={visible ? 0 : -1}
               aria-label={`Jump to ${item.label}`}
               aria-current={isActive ? 'true' : undefined}
-              className="relative flex h-6 w-3 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F0EB]/70"
+              className="relative flex h-6 w-3 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ink-primary)]/70"
             >
               {isActive && (
                 <motion.span
@@ -61,7 +61,7 @@ export function GlassSideNav({ scene, onSelectScene }: GlassSideNavProps) {
                     stiffness: 260,
                     damping: 26,
                   }}
-                  className="absolute h-4 w-[3px] rounded-full bg-[#F2F0EB] shadow-[0_0_10px_rgba(242,240,235,0.75)]"
+                  className="absolute h-4 w-[3px] rounded-full bg-[var(--ink-primary)]"
                 />
               )}
               <span
@@ -69,8 +69,8 @@ export function GlassSideNav({ scene, onSelectScene }: GlassSideNavProps) {
                   isActive
                     ? 'bg-transparent'
                     : isHovered
-                      ? 'bg-[#F2F0EB]/90'
-                      : 'bg-[#F2F0EB]/35'
+                      ? 'bg-[var(--ink-primary)]'
+                      : 'bg-[var(--ink-muted)]'
                 }`}
               />
             </button>
@@ -82,7 +82,7 @@ export function GlassSideNav({ scene, onSelectScene }: GlassSideNavProps) {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -6 }}
                   transition={{ duration: 0.18, ease: CINEMA_EASE }}
-                  className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap rounded-full border border-white/[0.14] bg-[#0B0B0B]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[#F2F0EB] uppercase shadow-[0_6px_20px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+                  className="pointer-events-none absolute left-full ml-3.5 whitespace-nowrap rounded-full border border-[var(--glass-border)] bg-[var(--surface-elevated)]/90 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-primary)] uppercase shadow-[var(--glass-shadow)] backdrop-blur-xl"
                 >
                   {item.label}
                 </motion.span>
