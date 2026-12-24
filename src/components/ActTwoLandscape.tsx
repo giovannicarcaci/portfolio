@@ -2,8 +2,7 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LandscapeShowcase } from '../data/content'
-
-const SCROLL_SPRING = { stiffness: 55, damping: 22, mass: 0.65 }
+import { CINEMA_SPRING } from '../lib/motion'
 
 interface ActTwoLandscapeProps {
   showcase: LandscapeShowcase
@@ -24,7 +23,7 @@ export function ActTwoLandscape({
     target: wrapperRef,
     offset: ['start start', 'end end'],
   })
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING)
+  const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
   // Two 16:9 monitors gently pull apart while staying generous in scale
   const leftScale = useTransform(smoothProgress, [0.15, 0.8], [1, 0.72])

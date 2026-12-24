@@ -13,6 +13,7 @@ import { MobileExperience } from './components/MobileExperience'
 import { Navbar } from './components/Navbar'
 import { NotFound } from './components/NotFound'
 import { CONTENT_BY_LOCALE } from './data/content'
+import { CINEMA_EASE } from './lib/motion'
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -370,10 +371,10 @@ export function App() {
                 className="border-t border-[#F2F0EB]/10 bg-[#050505] px-5 py-24 sm:px-8 lg:py-32"
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 'some' }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.9, ease: CINEMA_EASE }}
                   className="mx-auto flex max-w-3xl flex-col items-center text-center"
                 >
                   <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">

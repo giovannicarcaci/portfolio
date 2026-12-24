@@ -1,11 +1,10 @@
 import { motion } from 'framer-motion'
 import type { SiteContent } from '../data/content'
+import { CINEMA_EASE } from '../lib/motion'
 
 interface AboutSectionProps {
   about: SiteContent['about']
 }
-
-const EASE_CINEMA = [0.16, 1, 0.3, 1] as const
 
 export function AboutSection({ about }: AboutSectionProps) {
   return (
@@ -16,36 +15,43 @@ export function AboutSection({ about }: AboutSectionProps) {
     >
       <div className="mx-auto max-w-[1280px]">
         <motion.span
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: 0.9, ease: EASE_CINEMA }}
+          transition={{ duration: 0.9, ease: CINEMA_EASE }}
           className="block font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase"
         >
           {about.title}
         </motion.span>
 
         <div className="mt-8 grid grid-cols-1 gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:gap-20">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: 0.9, delay: 0.08, ease: EASE_CINEMA }}
-          >
-            <h2 className="max-w-[19ch] text-[clamp(1.85rem,3.4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
+          <div>
+            <motion.h2
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.9, delay: 0.08, ease: CINEMA_EASE }}
+              className="max-w-[19ch] text-[clamp(1.85rem,3.4vw,3.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]"
+            >
               {about.headline}
-            </h2>
-            <p className="mt-7 max-w-[54ch] text-sm leading-[1.8] text-[#8A8A8A] sm:text-base">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.9, delay: 0.16, ease: CINEMA_EASE }}
+              className="mt-7 max-w-[54ch] text-sm leading-[1.8] text-[#8A8A8A] sm:text-base"
+            >
               {about.bio}
-            </p>
-          </motion.div>
+            </motion.p>
+          </div>
 
           <div className="flex flex-col justify-between gap-10 lg:border-l lg:border-[#F2F0EB]/12 lg:pl-12">
             <motion.ul
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.9, delay: 0.16, ease: EASE_CINEMA }}
+              transition={{ duration: 0.9, delay: 0.24, ease: CINEMA_EASE }}
               className="space-y-4"
             >
               {about.highlights.map((item) => (
@@ -63,10 +69,10 @@ export function AboutSection({ about }: AboutSectionProps) {
             </motion.ul>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.9, delay: 0.24, ease: EASE_CINEMA }}
+              transition={{ duration: 0.9, delay: 0.32, ease: CINEMA_EASE }}
               className="divide-y divide-[#F2F0EB]/12 border-t border-b border-[#F2F0EB]/12"
             >
               {about.software.map((sw) => (

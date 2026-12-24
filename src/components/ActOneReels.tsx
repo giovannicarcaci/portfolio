@@ -8,10 +8,10 @@ import {
 import { Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ContactInfo, ReelItem, ScrollytellingCopy } from '../data/content'
+import { CINEMA_EASE, CINEMA_SPRING } from '../lib/motion'
 import { ContactRow } from './ContactRow'
 
 const PREVIEW_TIME = 1.2
-const SCROLL_SPRING = { stiffness: 55, damping: 22, mass: 0.65 }
 
 interface ActOneReelsProps {
   reels: ReelItem[]
@@ -40,7 +40,7 @@ export function ActOneReels({
     target: wrapperRef,
     offset: ['start start', 'end end'],
   })
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING)
+  const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     const active = latest >= 0.55
@@ -159,7 +159,7 @@ export function ActOneReels({
                 transition={{
                   duration: 1.55,
                   delay: 0.1 + index * 0.14,
-                  ease: [0.16, 1, 0.3, 1],
+                  ease: CINEMA_EASE,
                 }}
                 style={{ transformOrigin: 'center bottom' }}
                 onMouseEnter={() => handleMouseEnter(reel.id)}
