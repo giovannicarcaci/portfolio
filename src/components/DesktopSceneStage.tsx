@@ -149,7 +149,7 @@ export function DesktopSceneStage({
               exit={{
                 x: '-10vw',
                 opacity: 0,
-                transition: { duration: 0.36, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
               className="pointer-events-none absolute top-1/2 left-[max(5rem,6vw)] z-20 max-w-[min(21vw,340px)] -translate-y-1/2 text-left will-change-transform select-none xl:left-[8vw]"
             >
@@ -159,7 +159,7 @@ export function DesktopSceneStage({
                   x: scene >= 1 ? 0 : -48,
                   opacity: scene >= 1 ? 1 : 0,
                 }}
-                transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
                 <h1
@@ -180,14 +180,14 @@ export function DesktopSceneStage({
                 y: '-14vh',
                 scale: 0.9,
                 opacity: 0,
-                transition: { duration: 0.36, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
               className="relative z-10 will-change-transform"
             >
               <motion.div
                 initial={false}
                 animate={{ scale: scene === 0 ? 1 : 0.9 }}
-                transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
                 <div
@@ -277,7 +277,7 @@ export function DesktopSceneStage({
               exit={{
                 x: '10vw',
                 opacity: 0,
-                transition: { duration: 0.36, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
               className="pointer-events-none absolute top-1/2 right-[6vw] z-20 max-w-[min(21vw,340px)] -translate-y-1/2 text-right will-change-transform select-none xl:right-[8vw]"
             >
@@ -287,7 +287,7 @@ export function DesktopSceneStage({
                   x: scene >= 1 ? 0 : 48,
                   opacity: scene >= 1 ? 1 : 0,
                 }}
-                transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
                 <p className="ml-auto max-w-[18ch] text-xl leading-[1.3] font-light tracking-[-0.01em] text-[#F2F0EB]/92 xl:text-2xl">
@@ -301,7 +301,7 @@ export function DesktopSceneStage({
               exit={{
                 y: 36,
                 opacity: 0,
-                transition: { duration: 0.36, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
               className={`absolute bottom-[8vh] left-1/2 z-20 w-full max-w-2xl -translate-x-1/2 px-6 will-change-transform xl:bottom-[10vh] ${
                 scene === 2 ? 'pointer-events-auto' : 'pointer-events-none'
@@ -313,7 +313,7 @@ export function DesktopSceneStage({
                   y: scene === 2 ? 0 : 36,
                   opacity: scene === 2 ? 1 : 0,
                 }}
-                transition={{ duration: 0.5, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
                 <ContactRow
@@ -352,7 +352,7 @@ export function DesktopSceneStage({
             exit={{
               opacity: 0,
               scale: 0.94,
-              transition: { duration: 0.34, ease: CINEMA_EASE },
+              transition: { duration: 0.24, ease: CINEMA_EASE },
             }}
             style={{ perspective: '1400px' }}
             className="relative flex h-full w-full items-center justify-center overflow-hidden px-6 will-change-transform"
@@ -364,7 +364,7 @@ export function DesktopSceneStage({
                 opacity: scene === 4 ? 1 : 0,
                 scale: scene === 4 ? 1 : 0.94,
               }}
-              transition={{ duration: 0.52, ease: CINEMA_EASE }}
+              transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center will-change-transform select-none"
             >
               <h2 className="max-w-[12ch] text-[clamp(1.65rem,2.6vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
@@ -409,7 +409,7 @@ export function DesktopSceneStage({
                             rotateY: 0,
                           }
                     }
-                    transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                    transition={{ duration: 0.42, ease: CINEMA_EASE }}
                     style={{ transformOrigin: 'center center' }}
                     className="w-[42vw] max-w-[660px] shrink-0 will-change-transform"
                   >
@@ -529,9 +529,9 @@ export function DesktopSceneStage({
                 exit={{
                   x: '-14vw',
                   opacity: 0,
-                  transition: { duration: 0.34, ease: CINEMA_EASE },
+                  transition: { duration: 0.24, ease: CINEMA_EASE },
                 }}
-                transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
                 <span className="block font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
@@ -548,9 +548,9 @@ export function DesktopSceneStage({
                 exit={{
                   x: '14vw',
                   opacity: 0,
-                  transition: { duration: 0.34, ease: CINEMA_EASE },
+                  transition: { duration: 0.24, ease: CINEMA_EASE },
                 }}
-                transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="flex flex-col justify-between gap-9 border-l border-[#F2F0EB]/12 pl-12 will-change-transform"
               >
                 <p className="max-w-[50ch] text-sm leading-[1.8] text-[#8A8A8A] xl:text-[15px]">
@@ -612,9 +612,9 @@ export function DesktopSceneStage({
               exit={{
                 opacity: 0,
                 y: -12,
-                transition: { duration: 0.34, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
-              transition={{ duration: 0.48, ease: CINEMA_EASE }}
+              transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="mb-12 font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase will-change-transform"
             >
               {content.collaborations.sectionTitle}
@@ -631,9 +631,9 @@ export function DesktopSceneStage({
                     exit={{
                       x: isLeft ? '-22vw' : '22vw',
                       opacity: 0,
-                      transition: { duration: 0.34, ease: CINEMA_EASE },
+                      transition: { duration: 0.24, ease: CINEMA_EASE },
                     }}
-                    transition={{ duration: 0.52, ease: CINEMA_EASE }}
+                    transition={{ duration: 0.42, ease: CINEMA_EASE }}
                     className="flex flex-col items-center text-center will-change-transform"
                   >
                     <div className="flex h-24 items-center justify-center px-4 sm:h-28">
@@ -668,7 +668,7 @@ export function DesktopSceneStage({
             exit={{
               y: -28,
               opacity: 0,
-              transition: { duration: 0.32, ease: CINEMA_EASE },
+              transition: { duration: 0.24, ease: CINEMA_EASE },
             }}
             className="flex h-full w-full items-center justify-center overflow-hidden px-6 lg:px-8 will-change-transform"
           >
@@ -676,7 +676,7 @@ export function DesktopSceneStage({
               <motion.div
                 initial={{ y: 44, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: CINEMA_EASE }}
+                transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="mb-8 flex items-end justify-between border-b border-[#F2F0EB]/14 pb-4 will-change-transform"
               >
                 <h2 className="text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold tracking-[-0.03em] text-[#F2F0EB]">
@@ -702,7 +702,7 @@ export function DesktopSceneStage({
                       initial={{ y: 44, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{
-                        duration: 0.5,
+                        duration: 0.42,
                         delay: index * 0.06,
                         ease: CINEMA_EASE,
                       }}
@@ -794,9 +794,9 @@ export function DesktopSceneStage({
               exit={{
                 y: 28,
                 opacity: 0,
-                transition: { duration: 0.3, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
-              transition={{ duration: 0.5, ease: CINEMA_EASE }}
+              transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="mx-auto flex max-w-3xl flex-col items-center text-center will-change-transform"
             >
               <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
@@ -821,9 +821,9 @@ export function DesktopSceneStage({
               animate={{ opacity: 1 }}
               exit={{
                 opacity: 0,
-                transition: { duration: 0.3, ease: CINEMA_EASE },
+                transition: { duration: 0.24, ease: CINEMA_EASE },
               }}
-              transition={{ duration: 0.45, ease: CINEMA_EASE }}
+              transition={{ duration: 0.42, ease: CINEMA_EASE }}
               className="absolute inset-x-0 bottom-0"
             >
               <Footer

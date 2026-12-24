@@ -78,14 +78,12 @@ export function App() {
   const isModalOpen = modalIndex !== null
 
   const sceneRef = useRef(0)
-  const isTransitioningRef = useRef(false)
-  const gestureConsumedRef = useRef(false)
-  const lastWheelTimeRef = useRef(0)
-  const lastAbsDeltaRef = useRef(0)
-  const lastDirRef = useRef(0)
-  const transitionStartRef = useRef(0)
-  const accumDeltaRef = useRef(0)
-  const transitionTimerRef = useRef<number | null>(null)
+  const lockedUntilRef = useRef(0)
+  const timerRef = useRef<number | null>(null)
+  const prevWheelTimeRef = useRef(0)
+  const prevWheelAbsRef = useRef(0)
+  const prevWheelDirRef = useRef(0)
+  const inertiaGuardUntilRef = useRef(0)
 
   const cinemaItems = useMemo<CinemaMediaItem[]>(() => {
     const reels: CinemaMediaItem[] = content.reels.slice(0, 3).map((item) => ({
@@ -108,6 +106,10 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    sceneRef.current = scene
+  }, [scene])
+
+  useEffect(() => {
     const handlePopState = () => setPathname(window.location.pathname)
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -125,106 +127,95 @@ export function App() {
     document.body.classList.remove('overflow-hidden')
   }, [pathname, isDesktop])
 
-  // Clear transition timer on unmount
+  // Clear timer on unmount only
   useEffect(() => {
     return () => {
-      if (transitionTimerRef.current !== null) {
-        window.clearTimeout(transitionTimerRef.current)
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
       }
     }
   }, [])
 
-  const scheduleUnlock = useCallback((prevScene: number, nextScene: number) => {
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current)
+  const triggerSceneChange = useCallback((targetIndex: number) => {
+    const next = Math.max(0, Math.min(TOTAL_SCENES - 1, targetIndex))
+    const prev = sceneRef.current
+    if (next === prev) return
+
+    const now = performance.now()
+    const durationMs = getSceneGroup(prev) === getSceneGroup(next) ? 520 : 680
+
+    sceneRef.current = next
+    setScene(next)
+    lockedUntilRef.current = now + durationMs
+    inertiaGuardUntilRef.current = now + durationMs + 550
+
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
     }
-    const sameGroup = getSceneGroup(prevScene) === getSceneGroup(nextScene)
-    const lockMs = sameGroup ? 620 : 920
-    transitionTimerRef.current = window.setTimeout(() => {
-      isTransitioningRef.current = false
-      transitionTimerRef.current = null
-    }, lockMs)
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null
+    }, durationMs)
   }, [])
 
   const goToScene = useCallback(
     (targetIndex: number) => {
-      if (isTransitioningRef.current) return
-      const next = Math.max(0, Math.min(TOTAL_SCENES - 1, targetIndex))
-      const prev = sceneRef.current
-      if (next === prev) return
-
-      sceneRef.current = next
-      setScene(next)
-      accumDeltaRef.current = 0
-      isTransitioningRef.current = true
-      transitionStartRef.current = performance.now()
-      scheduleUnlock(prev, next)
+      if (performance.now() < lockedUntilRef.current) return
+      triggerSceneChange(targetIndex)
     },
-    [scheduleUnlock],
+    [triggerSceneChange],
   )
 
-  // Global wheel anti-inertia controller (desktop only, paused when modal open)
+  // Global wheel anti-deadlock controller (desktop only, paused when modal open)
   useEffect(() => {
     if (pathname !== '/' || !isDesktop || isModalOpen) return
 
     const onWheel = (e: WheelEvent) => {
-      e.preventDefault()
-
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
 
+      e.preventDefault()
+
       const now = performance.now()
-      const deltaY = e.deltaY
-      const abs = Math.abs(deltaY)
-      const dir = Math.sign(deltaY)
-      const dt = now - lastWheelTimeRef.current
-      const dirChanged =
-        dir !== 0 && lastDirRef.current !== 0 && dir !== lastDirRef.current
+      const abs = Math.abs(e.deltaY)
+      const dir = Math.sign(e.deltaY)
 
-      if (dirChanged || dt > 160) {
-        accumDeltaRef.current = 0
-      }
+      if (abs < 4) return
 
+      const dt = now - prevWheelTimeRef.current
+      const prevAbs = prevWheelAbsRef.current
+      const prevDir = prevWheelDirRef.current
+
+      prevWheelTimeRef.current = now
+      prevWheelAbsRef.current = abs
+      prevWheelDirRef.current = dir
+
+      // 1) Rigid transition lock (never extended by incoming events)
+      if (now < lockedUntilRef.current) return
+
+      // 2) Decreasing inertia tail guard (guaranteed max expiry)
       if (
-        gestureConsumedRef.current &&
-        (dt > 260 ||
-          (dirChanged && abs > 15) ||
-          (abs > lastAbsDeltaRef.current * 1.9 + 25 &&
-            dt > 60 &&
-            now - transitionStartRef.current > 900))
+        now < inertiaGuardUntilRef.current &&
+        dt < 75 &&
+        dir === prevDir &&
+        abs <= prevAbs * 1.12
       ) {
-        gestureConsumedRef.current = false
+        return
       }
 
-      lastWheelTimeRef.current = now
-      lastAbsDeltaRef.current = abs
-
-      if (gestureConsumedRef.current || isTransitioningRef.current) return
-      if (abs < 6) return
-
-      accumDeltaRef.current += deltaY
-      if (Math.abs(accumDeltaRef.current) >= 24) {
-        const stepDir = Math.sign(accumDeltaRef.current)
-        const prev = sceneRef.current
-        const next = Math.max(0, Math.min(TOTAL_SCENES - 1, prev + stepDir))
-        accumDeltaRef.current = 0
-
-        if (next !== prev) {
-          sceneRef.current = next
-          setScene(next)
-          gestureConsumedRef.current = true
-          isTransitioningRef.current = true
-          lastDirRef.current = stepDir
-          transitionStartRef.current = now
-          scheduleUnlock(prev, next)
-        }
-      }
+      // 3) Immediate trigger (1 gesture = 1 step)
+      if (abs < 8) return
+      const next = Math.max(
+        0,
+        Math.min(TOTAL_SCENES - 1, sceneRef.current + dir),
+      )
+      if (next === sceneRef.current) return
+      triggerSceneChange(next)
     }
 
     window.addEventListener('wheel', onWheel, { passive: false, capture: true })
     return () => {
       window.removeEventListener('wheel', onWheel, { capture: true })
     }
-  }, [pathname, isDesktop, isModalOpen, scheduleUnlock])
+  }, [pathname, isDesktop, isModalOpen, triggerSceneChange])
 
   // Keyboard navigation (desktop only, paused when modal open or input focused)
   useEffect(() => {
