@@ -1,24 +1,48 @@
 {
   "brand": "Giovanni Carcaci",
+  "scrollytelling": {
+    "leftTitle": "Giovanni Carcaci",
+    "leftSubtitle": "video editor, animated motion, cinematic",
+    "rightCopy": "Reels, Long-Form, Events and Cinematic videos"
+  },
+  "landscapeShowcase": {
+    "centerTitle": "DaVinci Resolve",
+    "centerSubtitle": "Professional work",
+    "videos": [
+      {
+        "id": "landscape-1",
+        "title": "Commercial Showreel — Slot 01",
+        "category": "16:9 Template",
+        "videoSrc": "",
+        "poster": "",
+        "software": ["DaVinci Resolve Studio"],
+        "description": "Replace this slot directly from /adminpanel (Pages CMS) with an MP4 file or video path."
+      },
+      {
+        "id": "landscape-2",
+        "title": "Long-Form / Event — Slot 02",
+        "category": "16:9 Template",
+        "videoSrc": "",
+        "poster": "",
+        "software": ["DaVinci Resolve Studio"],
+        "description": "Replace this slot directly from /adminpanel (Pages CMS) with an MP4 file or video path."
+      }
+    ]
+  },
   "about": {
     "title": "About Me",
     "headline": "Video Editor & Software Developer (Computer Science Student)",
-    "bio": "I bring software engineering discipline into video post-production: structured pipelines, on-time delivery, and zero guesswork. I combine a cinematic eye with technical control in DaVinci Resolve Studio and CapCut Pro to craft solid edits from the first hook to the final frame.",
+    "bio": "I bring software engineering discipline into video post-production: structured pipelines, on-time delivery, and zero guesswork. I combine a cinematic eye with technical control in DaVinci Resolve Studio to craft solid edits from the first hook to the final frame.",
     "highlights": [
       "Creative eye + Software Developer mindset",
       "Reliable delivery, clean workflow, zero delays",
-      "Proficient in DaVinci Resolve Studio and CapCut Pro"
+      "Proficient in DaVinci Resolve Studio"
     ],
     "software": [
       {
         "name": "DaVinci Resolve Studio",
         "role": "Color Grading, Editing, Fusion VFX & Sound Design",
         "primary": true
-      },
-      {
-        "name": "CapCut Pro",
-        "role": "Short-Form, Motion Captions & Dynamic Pacing",
-        "primary": false
       }
     ]
   },
@@ -48,7 +72,7 @@
       "category": "Automotive / Reels",
       "description": "Frame-accurate speed ramps, layered engine and exhaust sound design, and night color grading in DaVinci Resolve Studio for maximum visual impact.",
       "videoSrc": "/videos/reel-1.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
+      "software": ["DaVinci Resolve Studio"]
     },
     {
       "id": "reel-2",
@@ -56,7 +80,7 @@
       "category": "EdTech / Promo",
       "description": "University lecture hall opening, spoken hook in the first 3 seconds, tight pacing, and dynamic captions engineered to stop the scroll and convert.",
       "videoSrc": "/videos/reel-2.mp4",
-      "software": ["CapCut Pro", "DaVinci Resolve Studio"]
+      "software": ["DaVinci Resolve Studio"]
     },
     {
       "id": "reel-3",
@@ -64,7 +88,7 @@
       "category": "Commercial / Reels",
       "description": "Modern storytelling, seamless transitions, and crisp visual polish engineered to hold retention from the first frame to the final call to action.",
       "videoSrc": "/videos/reel-3.mp4",
-      "software": ["DaVinci Resolve Studio", "CapCut Pro"]
+      "software": ["DaVinci Resolve Studio"]
     }
   ],
   "packages": [
@@ -86,7 +110,7 @@
       "name": "02. YouTube Long-Form",
       "subtitle": "For creators and educational or tech channels focused on watch time and organic growth.",
       "price": "On request",
-      "featured": true,
+      "featured": false,
       "features": [
         "High-retention intro + chapter-structured storytelling",
         "Targeted B-roll, explanatory graphics, and custom animations",
@@ -112,7 +136,7 @@
   "contact": {
     "email": "coming soon",
     "instagramHandle": "@carcacii.video",
-    "instagramUrl": "https://instagram.com/carcacii.video",
+    "instagramUrl": "https://www.instagram.com/carcacii.video/",
     "whatsappNumber": "+39 334 757 9245",
     "whatsappUrl": "https://wa.me/393347579245"
   }

@@ -1,17 +1,49 @@
 @import "tailwindcss";
 
+:root {
+  --bg-cinema: #050505;
+  --surface-panel: #0C0C0C;
+  --ink-primary: #F2F0EB;
+  --ink-secondary: #8A8A8A;
+  --hairline: rgba(242, 240, 235, 0.14);
+  --accent-primary: #F2F0EB;
+  --accent-whatsapp: #25D366;
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    background-color: #07070A;
-    color: #F5F5F7;
+  html,
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-cinema);
+    color: var(--ink-primary);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  main {
+    overflow-x: clip;
   }
 
   ::selection {
-    background-color: rgba(168, 85, 247, 0.32);
+    background-color: rgba(242, 240, 235, 0.18);
     color: #FFFFFF;
   }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 .film-grain {
@@ -19,57 +51,8 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  opacity: 0.032;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
-}
-
-.spotlight-card {
-  --mouse-x: -999px;
-  --mouse-y: -999px;
-  position: relative;
-}
-
-.spotlight-card::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 280ms ease;
-  background: radial-gradient(
-    360px circle at var(--mouse-x) var(--mouse-y),
-    rgba(168, 85, 247, 0.08),
-    transparent 70%
-  );
-  z-index: 1;
-}
-
-.spotlight-card::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  opacity: 0;
-  transition: opacity 280ms ease;
-  background: radial-gradient(
-    260px circle at var(--mouse-x) var(--mouse-y),
-    rgba(168, 85, 247, 0.7),
-    rgba(168, 85, 247, 0.12) 45%,
-    transparent 72%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  z-index: 2;
-}
-
-.spotlight-card:hover::before,
-.spotlight-card:hover::after {
-  opacity: 1;
 }

@@ -1,9 +1,38 @@
 {
   "brand": "Giovanni Carcaci",
+  "scrollytelling": {
+    "leftTitle": "Giovanni Carcaci",
+    "leftSubtitle": "video editor, animated motion, cinematic",
+    "rightCopy": "Reels, Long-Form, Events and Cinematic videos"
+  },
+  "landscapeShowcase": {
+    "centerTitle": "DaVinci Resolve",
+    "centerSubtitle": "Professional work",
+    "videos": [
+      {
+        "id": "landscape-1",
+        "title": "Commercial Showreel — Slot 01",
+        "category": "16:9 Template",
+        "videoSrc": "",
+        "poster": "",
+        "software": ["DaVinci Resolve Studio"],
+        "description": "Replace this slot directly from /adminpanel (Pages CMS) with an MP4 file or video path."
+      },
+      {
+        "id": "landscape-2",
+        "title": "Long-Form / Event — Slot 02",
+        "category": "16:9 Template",
+        "videoSrc": "",
+        "poster": "",
+        "software": ["DaVinci Resolve Studio"],
+        "description": "Replace this slot directly from /adminpanel (Pages CMS) with an MP4 file or video path."
+      }
+    ]
+  },
   "contact": {
     "email": "coming soon",
     "instagramHandle": "@carcacii.video",
-    "instagramUrl": "https://instagram.com/carcacii.video",
+    "instagramUrl": "https://www.instagram.com/carcacii.video/",
     "whatsappNumber": "+39 334 757 9245",
     "whatsappUrl": "https://wa.me/393347579245"
   },
@@ -24,7 +53,6 @@
       "category": "EdTech / Promo",
       "videoSrc": "/videos/reel-2.mp4",
       "software": [
-        "CapCut Pro",
         "DaVinci Resolve Studio"
       ],
       "description": "Apertura in aula universitaria, hook parlato nei primi 3 secondi, ritmo serrato e sottotitoli dinamici progettati per bloccare lo scroll e convertire."
@@ -35,8 +63,7 @@
       "category": "Commercial / Reels",
       "videoSrc": "/videos/reel-3.mp4",
       "software": [
-        "DaVinci Resolve Studio",
-        "CapCut Pro"
+        "DaVinci Resolve Studio"
       ],
       "description": "Storytelling moderno, transizioni fluide e pulizia visiva calibrata per sostenere la retention dal primo frame fino alla call to action finale."
     }
@@ -44,22 +71,17 @@
   "about": {
     "title": "Chi Sono",
     "headline": "Video Editor & Software Developer (Studente di Informatica)",
-    "bio": "Porto il metodo ingegneristico dello sviluppo software nella post-produzione video: pipeline ordinate, consegne puntuali e zero improvvisazione. Unisco sguardo cinematografico e controllo tecnico in DaVinci Resolve Studio e CapCut Pro per costruire montaggi solidi, dal primo hook all’ultimo frame.",
+    "bio": "Porto il metodo ingegneristico dello sviluppo software nella post-produzione video: pipeline ordinate, consegne puntuali e zero improvvisazione. Unisco sguardo cinematografico e controllo tecnico in DaVinci Resolve Studio per costruire montaggi solidi, dal primo hook all’ultimo frame.",
     "highlights": [
       "Occhio creativo + metodo da Software Developer",
       "Consegne affidabili, workflow ordinato e zero ritardi",
-      "Padronanza di DaVinci Resolve Studio e CapCut Pro"
+      "Padronanza di DaVinci Resolve Studio"
     ],
     "software": [
       {
         "name": "DaVinci Resolve Studio",
         "role": "Color Grading, Editing, Fusion VFX & Sound Design",
         "primary": true
-      },
-      {
-        "name": "CapCut Pro",
-        "role": "Short-Form, Motion Captions & Pacing Dinamico",
-        "primary": false
       }
     ]
   },
@@ -102,7 +124,7 @@
       "name": "02. YouTube Long-Form",
       "subtitle": "Per creator e canali divulgativi o tech che puntano su watch time e crescita organica.",
       "price": "Su richiesta",
-      "featured": true,
+      "featured": false,
       "features": [
         "Intro ad alta ritenzione + storytelling strutturato per capitoli",
         "B-roll mirati, grafiche esplicative e animazioni custom",

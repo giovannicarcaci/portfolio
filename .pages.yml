@@ -14,6 +14,69 @@ content:
         type: string
         required: true
 
+      - name: scrollytelling
+        label: Hero Scrollytelling
+        type: object
+        fields:
+          - name: leftTitle
+            label: Titolo Sinistra
+            type: string
+            required: true
+          - name: leftSubtitle
+            label: Sottotitolo Sinistra
+            type: string
+            required: true
+          - name: rightCopy
+            label: Testo Destra
+            type: string
+            required: true
+
+      - name: landscapeShowcase
+        label: Showcase 16:9 (DaVinci Resolve)
+        type: object
+        fields:
+          - name: centerTitle
+            label: Titolo Centrale
+            type: string
+            required: true
+          - name: centerSubtitle
+            label: Sottotitolo Centrale
+            type: string
+            required: true
+          - name: videos
+            label: Slot Video 16:9
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: title
+                label: Titolo
+                type: string
+                required: true
+              - name: category
+                label: Categoria
+                type: string
+                required: true
+              - name: videoSrc
+                label: Video 16:9 (carica in public/videos)
+                type: file
+                required: false
+              - name: poster
+                label: Poster (opzionale)
+                type: image
+                required: false
+              - name: software
+                label: Software utilizzati
+                type: string
+                list: true
+              - name: description
+                label: Descrizione
+                type: text
+                required: true
+
       - name: contact
         label: Contatti
         type: object
@@ -182,6 +245,69 @@ content:
         label: Nome Brand
         type: string
         required: true
+
+      - name: scrollytelling
+        label: Hero Scrollytelling
+        type: object
+        fields:
+          - name: leftTitle
+            label: Titolo Sinistra
+            type: string
+            required: true
+          - name: leftSubtitle
+            label: Sottotitolo Sinistra
+            type: string
+            required: true
+          - name: rightCopy
+            label: Testo Destra
+            type: string
+            required: true
+
+      - name: landscapeShowcase
+        label: Showcase 16:9 (DaVinci Resolve)
+        type: object
+        fields:
+          - name: centerTitle
+            label: Titolo Centrale
+            type: string
+            required: true
+          - name: centerSubtitle
+            label: Sottotitolo Centrale
+            type: string
+            required: true
+          - name: videos
+            label: Slot Video 16:9
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID
+                type: string
+                required: true
+              - name: title
+                label: Titolo
+                type: string
+                required: true
+              - name: category
+                label: Categoria
+                type: string
+                required: true
+              - name: videoSrc
+                label: Video 16:9 (carica in public/videos)
+                type: file
+                required: false
+              - name: poster
+                label: Poster (opzionale)
+                type: image
+                required: false
+              - name: software
+                label: Software utilizzati
+                type: string
+                list: true
+              - name: description
+                label: Descrizione
+                type: text
+                required: true
 
       - name: contact
         label: Contatti

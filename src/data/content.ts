@@ -44,8 +44,22 @@ export interface ContactInfo {
   whatsappUrl: string
 }
 
+export interface ScrollytellingCopy {
+  leftTitle: string
+  leftSubtitle: string
+  rightCopy: string
+}
+
+export interface LandscapeShowcase {
+  centerTitle: string
+  centerSubtitle: string
+  videos: ReelItem[]
+}
+
 export interface SiteContent {
   brand: string
+  scrollytelling: ScrollytellingCopy
+  landscapeShowcase: LandscapeShowcase
   about: {
     title: string
     headline: string
@@ -67,4 +81,4 @@ export const CONTENT_BY_LOCALE: Record<Locale, SiteContent> = {
   en: enContent,
 }
 
-export const content: SiteContent = CONTENT_BY_LOCALE.it
+export const content: SiteContent = CONTENT_BY_LOCALE.en
