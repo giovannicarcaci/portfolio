@@ -27,12 +27,13 @@ export function GlassSideNav({ onNavigate }: GlassSideNavProps) {
     const update = () => {
       rafId = 0
       const scrollY = window.scrollY
-      setVisible(scrollY > 120)
+      const nextVisible = scrollY > 120
+      setVisible((prev) => (prev === nextVisible ? prev : nextVisible))
 
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight
       if (maxScroll > 0 && scrollY >= maxScroll - 80) {
-        setActiveId('contacts')
+        setActiveId((prev) => (prev === 'contacts' ? prev : 'contacts'))
         return
       }
 
@@ -48,7 +49,7 @@ export function GlassSideNav({ onNavigate }: GlassSideNavProps) {
         }
       }
 
-      setActiveId(current)
+      setActiveId((prev) => (prev === current ? prev : current))
     }
 
     const onScroll = () => {
@@ -77,7 +78,7 @@ export function GlassSideNav({ onNavigate }: GlassSideNavProps) {
           : { opacity: 0, x: -14 }
       }
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/[0.15] bg-white/[0.06] px-2.5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-2xl lg:flex ${
+      className={`fixed top-1/2 left-5 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/[0.15] bg-white/[0.06] px-2.5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl lg:flex ${
         visible ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >

@@ -87,7 +87,7 @@ export function ContactRow({
         target="_blank"
         rel="noopener noreferrer"
         tabIndex={interactive ? 0 : -1}
-        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[#A855F7]/60 bg-[#0A0A0A] px-5 text-xs font-medium tracking-[0.06em] text-[#F2F0EB] transition-all duration-200 hover:border-[#A855F7] hover:bg-[#A855F7] hover:font-semibold hover:text-[#050505] hover:shadow-[0_0_24px_rgba(168,85,247,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+        className="group inline-flex h-11 items-center justify-center gap-2.5 rounded-[4px] border border-[#A855F7]/60 bg-[#0A0A0A] px-5 text-xs font-medium tracking-[0.06em] text-[#F2F0EB] transition-colors duration-200 hover:border-[#A855F7] hover:bg-[#A855F7] hover:font-semibold hover:text-[#050505] hover:shadow-[0_0_24px_rgba(168,85,247,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
       >
         <InstagramIcon className="h-4 w-4 shrink-0 text-[#A855F7] transition-colors duration-200 group-hover:text-[#050505]" />
         <span className="whitespace-nowrap transition-colors duration-200 group-hover:text-[#050505]">

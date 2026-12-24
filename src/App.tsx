@@ -2,7 +2,6 @@ import {
   MotionConfig,
   motion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion'
 import Lenis from 'lenis'
@@ -19,7 +18,6 @@ import { MobileExperience } from './components/MobileExperience'
 import { Navbar } from './components/Navbar'
 import { NotFound } from './components/NotFound'
 import { CONTENT_BY_LOCALE, type ContactInfo } from './data/content'
-import { CINEMA_SPRING } from './lib/motion'
 
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -39,48 +37,67 @@ function useIsDesktop(): boolean {
   return isDesktop
 }
 
-const ANCHOR_EASING = (t: number) => 1 - Math.pow(1 - t, 4)
-const ANCHOR_DURATION = 1.25
+const BEAT_EASING = (t: number) => 1 - Math.pow(1 - t, 3)
+const BEAT_DURATION = 0.85
 
-function getDocTop(el: HTMLElement): number {
-  return el.getBoundingClientRect().top + window.scrollY
-}
-
-function getViewportProgressY(el: HTMLElement, progress: number): number {
-  const top = getDocTop(el)
+function getScrollBeats(): number[] {
   const vh = window.innerHeight
-  return Math.round(top - vh + (el.offsetHeight + vh) * progress)
-}
-
-function getAnchorTargetY(sectionId: string): number | null {
-  const maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - window.innerHeight,
-  )
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh)
   const clamp = (y: number) => Math.max(0, Math.min(maxScroll, Math.round(y)))
 
-  if (sectionId === 'reels') return 0
-  if (sectionId === 'landscape') {
-    const el = document.getElementById('landscape')
-    return el ? clamp(getViewportProgressY(el, 0.6)) : null
+  const reels = document.getElementById('reels')
+  const landscape = document.getElementById('landscape')
+  const about = document.getElementById('about')
+  const clientsPackages = document.getElementById('clients-packages')
+  const contacts = document.getElementById('contacts')
+
+  if (!reels || !landscape || !about || !clientsPackages || !contacts) {
+    return []
   }
-  if (sectionId === 'about') {
-    const el = document.getElementById('about')
-    return el ? clamp(getViewportProgressY(el, 0.5)) : null
+
+  return [
+    clamp(reels.offsetTop),
+    clamp(reels.offsetTop + 0.5 * (reels.offsetHeight - vh)),
+    clamp(reels.offsetTop + (reels.offsetHeight - vh)),
+    clamp(landscape.offsetTop),
+    clamp(landscape.offsetTop + (landscape.offsetHeight - vh)),
+    clamp(about.offsetTop),
+    clamp(clientsPackages.offsetTop),
+    clamp(clientsPackages.offsetTop + (clientsPackages.offsetHeight - vh)),
+    clamp(Math.min(contacts.offsetTop, maxScroll)),
+  ]
+}
+
+const SECTION_TO_BEAT_INDEX: Record<string, number> = {
+  reels: 0,
+  landscape: 3,
+  about: 5,
+  clients: 6,
+  packages: 7,
+  contacts: 8,
+}
+
+function getNearestBeatIndex(beats: number[], scrollY: number): number {
+  let nearest = 0
+  let minDiff = Infinity
+  for (let i = 0; i < beats.length; i++) {
+    const diff = Math.abs(beats[i] - scrollY)
+    if (diff < minDiff) {
+      minDiff = diff
+      nearest = i
+    }
   }
-  if (sectionId === 'clients') {
-    const el = document.getElementById('clients-packages')
-    return el ? clamp(getViewportProgressY(el, 0.36)) : null
-  }
-  if (sectionId === 'packages') {
-    const el = document.getElementById('clients-packages')
-    return el ? clamp(getViewportProgressY(el, 0.7)) : null
-  }
-  if (sectionId === 'contacts') {
-    return maxScroll
+  return nearest
+}
+
+function getAnchorTargetY(sectionId: string): { y: number; beatIndex: number | null } | null {
+  const beats = getScrollBeats()
+  const beatIndex = SECTION_TO_BEAT_INDEX[sectionId]
+  if (beats.length === 9 && beatIndex !== undefined) {
+    return { y: beats[beatIndex], beatIndex }
   }
   const target = document.getElementById(sectionId)
-  return target ? clamp(getDocTop(target)) : null
+  return target ? { y: target.offsetTop, beatIndex: null } : null
 }
 
 function ContactsSection({
@@ -95,22 +112,21 @@ function ContactsSection({
     target: sectionRef,
     offset: ['start end', 'end end'],
   })
-  const smoothProgress = useSpring(scrollYProgress, CINEMA_SPRING)
 
-  const opacity = useTransform(smoothProgress, [0.1, 0.85], [0, 1])
-  const y = useTransform(smoothProgress, [0.1, 0.85], [42, 0])
-  const scale = useTransform(smoothProgress, [0.1, 0.85], [0.97, 1])
+  const opacity = useTransform(scrollYProgress, [0, 0.85], [0.15, 1])
+  const y = useTransform(scrollYProgress, [0, 0.85], [36, 0])
+  const scale = useTransform(scrollYProgress, [0, 0.85], [0.98, 1])
 
   return (
     <section
       id="contacts"
       ref={sectionRef}
       aria-label="Contacts"
-      className="border-t border-[#F2F0EB]/10 bg-[#050505] px-5 py-24 sm:px-8 lg:py-32"
+      className="flex min-h-[75vh] items-center justify-center bg-[#050505] px-5 py-20 sm:px-8"
     >
       <motion.div
         style={{ opacity, y, scale }}
-        className="mx-auto flex max-w-3xl flex-col items-center text-center"
+        className="mx-auto flex max-w-3xl flex-col items-center text-center will-change-transform"
       >
         <span className="font-mono text-[11px] tracking-[0.26em] text-[#8A8A8A] uppercase">
           Contacts
@@ -135,11 +151,14 @@ export function App() {
   const content = CONTENT_BY_LOCALE.en
   const isDesktop = useIsDesktop()
   const lenisRef = useRef<Lenis | null>(null)
+  const currentBeatRef = useRef(0)
+  const isModalOpenRef = useRef(false)
   const [pathname, setPathname] = useState(() => window.location.pathname)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
 
   const isModalOpen = modalIndex !== null
+  isModalOpenRef.current = isModalOpen
 
   const cinemaItems = useMemo<CinemaMediaItem[]>(() => {
     const reels: CinemaMediaItem[] = content.reels.slice(0, 3).map((item) => ({
@@ -167,16 +186,15 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Enable weighted continuous Lenis only on fine-pointer desktops
+  // Enable Lenis + 1-beat-per-gesture wheel controller only on fine-pointer desktops
   useEffect(() => {
-    if (pathname !== '/') return
+    if (pathname !== '/' || !isDesktop) return
     const isFinePointer = window.matchMedia('(pointer: fine)').matches
     if (!isFinePointer) return
 
     const lenis = new Lenis({
-      lerp: 0.055,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.65,
       syncTouch: false,
     })
     lenisRef.current = lenis
@@ -188,12 +206,60 @@ export function App() {
     }
     rafId = window.requestAnimationFrame(raf)
 
+    let gestureLocked = false
+    let lastWheelTime = 0
+    let transitionStartTime = 0
+
+    const onWheel = (e: WheelEvent) => {
+      if (isModalOpenRef.current) return
+      if (Math.abs(e.deltaY) < 10) return
+
+      const now = performance.now()
+      if (gestureLocked) {
+        if (now - lastWheelTime > 160 && now - transitionStartTime >= 700) {
+          gestureLocked = false
+        } else {
+          e.preventDefault()
+          lastWheelTime = now
+          return
+        }
+      }
+
+      const beats = getScrollBeats()
+      if (beats.length === 0) return
+
+      e.preventDefault()
+      const currentIdx = getNearestBeatIndex(beats, window.scrollY)
+      const baseIdx = Math.abs(beats[currentBeatRef.current] - window.scrollY) < 60
+        ? currentBeatRef.current
+        : currentIdx
+      const nextIdx = Math.max(
+        0,
+        Math.min(beats.length - 1, baseIdx + Math.sign(e.deltaY)),
+      )
+
+      currentBeatRef.current = nextIdx
+      gestureLocked = true
+      transitionStartTime = now
+      lastWheelTime = now
+
+      lenis.scrollTo(beats[nextIdx], {
+        duration: BEAT_DURATION,
+        easing: BEAT_EASING,
+        lock: true,
+        force: true,
+      })
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+
     return () => {
+      window.removeEventListener('wheel', onWheel, { capture: true })
       window.cancelAnimationFrame(rafId)
       lenis.destroy()
       lenisRef.current = null
     }
-  }, [pathname])
+  }, [pathname, isDesktop])
 
   // Pause/resume Lenis when Cinema Modal opens/closes
   useEffect(() => {
@@ -207,16 +273,22 @@ export function App() {
   }, [isModalOpen])
 
   const handleNavigate = useCallback((sectionId: string) => {
-    const targetY = getAnchorTargetY(sectionId)
-    if (targetY === null) return
+    const target = getAnchorTargetY(sectionId)
+    if (!target) return
+
+    if (target.beatIndex !== null) {
+      currentBeatRef.current = target.beatIndex
+    }
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, {
-        duration: ANCHOR_DURATION,
-        easing: ANCHOR_EASING,
+      lenisRef.current.scrollTo(target.y, {
+        duration: BEAT_DURATION,
+        easing: BEAT_EASING,
+        lock: true,
+        force: true,
       })
     } else {
-      window.scrollTo({ top: targetY, behavior: 'smooth' })
+      window.scrollTo({ top: target.y, behavior: 'smooth' })
     }
   }, [])
 
