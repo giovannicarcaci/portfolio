@@ -308,6 +308,17 @@ export function App() {
     [isDesktop, goToScene],
   )
 
+  const handleGoToContacts = useCallback(() => {
+    if (isDesktop) {
+      goToScene(8)
+      return
+    }
+    document.getElementById('contacts')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }, [isDesktop, goToScene])
+
   const handleTogglePackage = useCallback((name: string) => {
     setSelectedPackage((prev) => (prev === name ? null : name))
   }, [])
@@ -361,6 +372,8 @@ export function App() {
             <Navbar
               brand={content.brand}
               onNavigate={handleNavigate}
+              onGoToContacts={handleGoToContacts}
+              isContactsActive={isDesktop && scene === 8}
               theme={theme}
               onToggleTheme={handleToggleTheme}
             />
