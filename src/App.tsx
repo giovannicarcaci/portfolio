@@ -74,12 +74,6 @@ export function App() {
   const [scene, setScene] = useState(0)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark'
-    return localStorage.getItem('portfolio-theme') === 'light'
-      ? 'light'
-      : 'dark'
-  })
 
   const isModalOpen = modalIndex !== null
 
@@ -110,15 +104,6 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = 'en'
   }, [])
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('portfolio-theme', theme)
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F4F1EA' : '#050505')
-    }
-  }, [theme])
 
   useEffect(() => {
     sceneRef.current = scene
@@ -342,10 +327,6 @@ export function App() {
     setModalIndex(null)
   }, [])
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }, [])
-
   const handleGoHome = useCallback(() => {
     window.history.pushState({}, '', '/')
     setPathname('/')
@@ -374,8 +355,6 @@ export function App() {
               onNavigate={handleNavigate}
               onGoToContacts={handleGoToContacts}
               isContactsActive={isDesktop && scene === 8}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
             />
 
             {isDesktop ? (
