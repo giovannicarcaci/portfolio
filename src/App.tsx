@@ -268,31 +268,6 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [pathname, isDesktop, isModalOpen, goToScene])
 
-  const handleNavigate = useCallback(
-    (sectionId: string) => {
-      if (isDesktop) {
-        const map: Record<string, number> = {
-          reels: 0,
-          landscape: 3,
-          about: 5,
-          clients: 6,
-          packages: 7,
-          contacts: 8,
-        }
-        const targetScene = map[sectionId]
-        if (targetScene !== undefined) {
-          goToScene(targetScene)
-        }
-        return
-      }
-      const el = document.getElementById(sectionId)
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-      }
-    },
-    [isDesktop, goToScene],
-  )
-
   const handleGoToContacts = useCallback(() => {
     if (isDesktop) {
       goToScene(8)
@@ -351,8 +326,6 @@ export function App() {
         ) : (
           <>
             <Navbar
-              brand={content.brand}
-              onNavigate={handleNavigate}
               onGoToContacts={handleGoToContacts}
               isContactsActive={isDesktop && scene === 8}
             />

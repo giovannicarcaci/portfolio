@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Check, Play } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SiteContent } from '../data/content'
 import { CINEMA_EASE } from '../lib/motion'
 import { buildWhatsappHref, ContactRow } from './ContactRow'
 import { Footer } from './Footer'
+import { type BeamAnchorKey, LightBeamTrail } from './LightBeamTrail'
 
 const PREVIEW_TIME = 1.2
 
@@ -65,6 +66,27 @@ export function DesktopSceneStage({
       hasLeftReelsRef.current = true
     }
   }, [group])
+
+  const stageRef = useRef<HTMLElement | null>(null)
+  const [anchorElements, setAnchorElements] = useState<
+    Partial<Record<BeamAnchorKey, HTMLElement | null>>
+  >({})
+
+  const anchorRefs = useMemo(() => {
+    const bind = (key: BeamAnchorKey) => (el: HTMLElement | null) => {
+      setAnchorElements((prev) =>
+        prev[key] === el ? prev : { ...prev, [key]: el },
+      )
+    }
+    return {
+      reels: bind('reels'),
+      landscape: bind('landscape'),
+      about: bind('about'),
+      clients: bind('clients'),
+      packages: bind('packages'),
+      contacts: bind('contacts'),
+    }
+  }, [])
 
   const reelVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
   const landscapeVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
@@ -135,14 +157,17 @@ export function DesktopSceneStage({
   }
 
   return (
-    <main className="relative h-full w-full overflow-hidden bg-[var(--bg-cinema)]">
+    <main
+      ref={stageRef}
+      className="relative isolate h-full w-full overflow-hidden bg-[var(--bg-cinema)]"
+    >
       <AnimatePresence mode="wait">
         {/* ================= GROUP A: REELS (scenes 0, 1, 2) ================= */}
         {group === 'reels' && (
           <motion.section
             key="reels"
             aria-label="Selected reels"
-            className="relative flex h-full w-full items-center justify-center overflow-hidden px-8 xl:px-14"
+            className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-8 xl:px-14"
           >
             {/* Left Editorial Copy */}
             <motion.div
@@ -191,6 +216,7 @@ export function DesktopSceneStage({
                 className="will-change-transform"
               >
                 <div
+                  ref={anchorRefs.reels}
                   style={{ perspective: '1400px' }}
                   className="flex items-center justify-center gap-5 xl:gap-7"
                 >
@@ -274,6 +300,7 @@ export function DesktopSceneStage({
 
             {/* Right Editorial Copy */}
             <motion.div
+              data-beam-anchor="right-copy-wrap"
               exit={{
                 x: '10vw',
                 opacity: 0,
@@ -290,7 +317,10 @@ export function DesktopSceneStage({
                 transition={{ duration: 0.42, ease: CINEMA_EASE }}
                 className="will-change-transform"
               >
-                <p className="ml-auto max-w-[18ch] text-xl leading-[1.3] font-light tracking-[-0.01em] text-[var(--ink-primary)]/92 xl:text-2xl">
+                <p
+                  data-beam-anchor="right-copy"
+                  className="ml-auto max-w-[18ch] text-xl leading-[1.3] font-light tracking-[-0.01em] text-[var(--ink-primary)]/92 xl:text-2xl"
+                >
                   {content.scrollytelling.rightCopy}
                 </p>
               </motion.div>
@@ -355,7 +385,7 @@ export function DesktopSceneStage({
               transition: { duration: 0.24, ease: CINEMA_EASE },
             }}
             style={{ perspective: '1400px' }}
-            className="relative flex h-full w-full items-center justify-center overflow-hidden px-6 will-change-transform"
+            className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-6 will-change-transform"
           >
             {/* Center Typography — DaVinci Resolve / Professional work */}
             <motion.div
@@ -376,7 +406,10 @@ export function DesktopSceneStage({
             </motion.div>
 
             {/* Dual 16:9 Slots */}
-            <div className="relative z-20 flex w-full items-center justify-center gap-5 xl:gap-7">
+            <div
+              ref={anchorRefs.landscape}
+              className="relative z-20 flex items-center justify-center gap-5 xl:gap-7"
+            >
               {landscapeVideos.map((item, index) => {
                 const isLeft = index === 0
                 const hasVideo =
@@ -520,9 +553,12 @@ export function DesktopSceneStage({
           <motion.section
             key="about"
             aria-label="About Me"
-            className="flex h-full w-full items-center justify-center overflow-hidden px-12 xl:px-24"
+            className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-12 xl:px-24"
           >
-            <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)] items-center gap-16 xl:gap-24">
+            <div
+              ref={anchorRefs.about}
+              className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)] items-center gap-16 xl:gap-24"
+            >
               <motion.div
                 initial={{ x: '-8vw', opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
@@ -604,7 +640,7 @@ export function DesktopSceneStage({
           <motion.section
             key="clients"
             aria-label="Collaborations"
-            className="flex h-full w-full flex-col items-center justify-center overflow-hidden px-6"
+            className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden px-6"
           >
             <motion.span
               initial={{ opacity: 0, y: 12 }}
@@ -620,7 +656,10 @@ export function DesktopSceneStage({
               {content.collaborations.sectionTitle}
             </motion.span>
 
-            <div className="flex w-full max-w-4xl flex-col items-center justify-center gap-12 sm:flex-row sm:gap-20 xl:gap-28">
+            <div
+              ref={anchorRefs.clients}
+              className="flex max-w-4xl flex-col items-center justify-center gap-12 sm:flex-row sm:gap-20 xl:gap-28"
+            >
               {visibleCollabs.map((collab, index) => {
                 const isLeft = index % 2 === 0
                 return (
@@ -674,7 +713,7 @@ export function DesktopSceneStage({
               opacity: 0,
               transition: { duration: 0.24, ease: CINEMA_EASE },
             }}
-            className="flex h-full w-full items-center justify-center overflow-hidden px-6 lg:px-8 will-change-transform"
+            className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden px-6 lg:px-8 will-change-transform"
           >
             <div className="mx-auto w-full max-w-[1440px]">
               <motion.div
@@ -691,7 +730,10 @@ export function DesktopSceneStage({
                 </span>
               </motion.div>
 
-              <div className="grid grid-cols-3 border-b border-[var(--hairline)]">
+              <div
+                ref={anchorRefs.packages}
+                className="grid grid-cols-3 border-b border-[var(--hairline)]"
+              >
                 {content.packages.map((pkg, index) => {
                   const { num, label } = splitPackageName(pkg.name, index)
                   const isSelected = selectedPackage === pkg.name
@@ -790,9 +832,10 @@ export function DesktopSceneStage({
           <motion.section
             key="contacts"
             aria-label="Contacts"
-            className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8"
+            className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 sm:px-8"
           >
             <motion.div
+              ref={anchorRefs.contacts}
               initial={{ y: 36, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{
@@ -838,6 +881,12 @@ export function DesktopSceneStage({
           </motion.section>
         )}
       </AnimatePresence>
+
+      <LightBeamTrail
+        scene={scene}
+        stageRef={stageRef}
+        anchorElements={anchorElements}
+      />
     </main>
   )
 }

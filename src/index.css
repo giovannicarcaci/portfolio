@@ -25,12 +25,14 @@
   --media-shadow: 0 18px 42px rgba(18, 18, 16, 0.10);
   --grain-opacity: 0.025;
   --font-display: 'Instrument Serif', Georgia, serif;
-  --snake-core: #0EA5E9;
-  --snake-body: #0F172A;
-  --snake-glow: rgba(14, 165, 233, 0.35);
-  --snake-width: 2px;
-  /* Inchiostro puro: --snake-core: #121210; --snake-body: #575550; --snake-glow: rgba(18, 18, 16, 0.18); */
-  /* Rame cinema: --snake-core: #C2410C; --snake-body: #1C1917; --snake-glow: rgba(194, 65, 12, 0.32); */
+  --beam-core: #D97706;
+  --beam-tip: #F59E0B;
+  --beam-tail: #78350F;
+  --beam-glow: rgba(217, 119, 6, 0.38);
+  --beam-width: 2.8px;
+  /* Preset Inchiostro puro: --beam-core: #121210; --beam-tail: #575550; --beam-glow: rgba(18, 18, 16, 0.14); */
+  /* Preset Oro chiaro: --beam-core: #8C6D3F; --beam-tail: #575550; --beam-glow: rgba(140, 109, 63, 0.22); */
+  /* Preset Ciano ottico: --beam-core: #0284C7; --beam-tail: #0F172A; --beam-glow: rgba(2, 132, 199, 0.22); */
 }
 
 @layer base {
