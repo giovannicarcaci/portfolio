@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Check, Play } from 'lucide-react'
+import { ArrowUpRight, Play } from 'lucide-react'
 import { useState } from 'react'
 import type { SiteContent } from '../data/content'
 import { AboutSection } from './AboutSection'
@@ -23,7 +23,7 @@ function splitPackageName(name: string, index: number) {
 export function MobileExperience({
   content,
   selectedPackage,
-  onTogglePackage,
+  onTogglePackage: _onTogglePackage,
   onOpenReel,
   onOpenLandscape,
 }: MobileExperienceProps) {
@@ -287,30 +287,16 @@ export function MobileExperience({
                   ))}
                 </ul>
 
-                <div className="mt-6 flex items-center gap-2.5">
+                <div className="mt-6">
                   <a
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)]"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)]"
                   >
                     <span>Inquire on WhatsApp</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onTogglePackage(pkg.name)}
-                    className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-[4px] border px-3.5 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors ${
-                      isSelected
-                        ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-cinema)]'
-                        : 'border-[var(--hairline-strong)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {isSelected && <Check className="h-3 w-3" />}
-                    <span>{isSelected ? 'Selected' : 'Select'}</span>
-                  </button>
                 </div>
               </motion.article>
             )

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Check, Play, Volume2, VolumeX } from 'lucide-react'
+import { ArrowUpRight, Play, Volume2, VolumeX } from 'lucide-react'
 import {
   type MouseEvent,
   useCallback,
@@ -103,7 +103,7 @@ export function DesktopSceneStage({
   focusedCardKey,
   onFocusVideo,
   selectedPackage,
-  onSelectPackage,
+  onSelectPackage: _onSelectPackage,
 }: DesktopSceneStageProps) {
   const group = getSceneGroup(scene)
   const reels = useMemo(() => content.reels.slice(0, 3), [content.reels])
@@ -1124,33 +1124,16 @@ export function DesktopSceneStage({
                         </ul>
                       </div>
 
-                      <div className="mt-8 flex items-center gap-2.5">
+                      <div className="mt-8">
                         <a
                           href={whatsappHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-[11px] font-medium tracking-[0.08em] text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wa-fill)]"
+                          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[4px] border border-[var(--wa-border)] bg-[var(--surface-elevated)] px-4 text-[11px] font-medium tracking-[0.08em] text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--wa-fill)] hover:bg-[var(--wa-fill)] hover:text-[var(--wa-hover-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wa-fill)]"
                         >
                           <span>Inquire on WhatsApp</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
-
-                        <button
-                          type="button"
-                          aria-pressed={isSelected}
-                          aria-label={
-                            isSelected ? `Deselect ${label}` : `Select ${label}`
-                          }
-                          onClick={() => onSelectPackage(pkg.name)}
-                          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] border px-3 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
-                            isSelected
-                              ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--bg-cinema)]'
-                              : 'border-[var(--hairline-strong)] text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
-                          }`}
-                        >
-                          {isSelected && <Check className="h-3 w-3" />}
-                          <span>{isSelected ? 'Selected' : 'Select'}</span>
-                        </button>
                       </div>
                     </motion.article>
                   )
