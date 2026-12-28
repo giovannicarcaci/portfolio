@@ -1,13 +1,64 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Check, Play } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Check, Play, Volume2, VolumeX } from 'lucide-react'
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type { SiteContent } from '../data/content'
 import { CINEMA_EASE } from '../lib/motion'
 import { buildWhatsappHref, ContactRow } from './ContactRow'
+import type { FocusedVideoPayload, FocusVideoItem } from './DesktopVideoFocus'
 import { Footer } from './Footer'
 import { type BeamAnchorKey, LightBeamTrail } from './LightBeamTrail'
 
 const PREVIEW_TIME = 1.2
+
+function parsePreviewTime(src: string): number {
+  const match = src.match(/#t=(\d+(?:\.\d+)?)/)
+  return match ? Number.parseFloat(match[1]) : 0
+}
+
+function withPreviewFragment(src: string, fallbackTime: number): string {
+  if (!src || src.includes('#t=')) return src
+  return fallbackTime > 0 ? `${src}#t=${fallbackTime}` : src
+}
+
+interface HoverAudioToggleProps {
+  isVisible: boolean
+  isMuted: boolean
+  onToggle: (e: MouseEvent<HTMLButtonElement>) => void
+}
+
+function HoverAudioToggle({
+  isVisible,
+  isMuted,
+  onToggle,
+}: HoverAudioToggleProps) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+      aria-pressed={!isMuted}
+      tabIndex={isVisible ? 0 : -1}
+      className={`absolute right-2.5 bottom-2.5 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/55 text-white/95 backdrop-blur-sm transition-opacity duration-[200ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
+        isVisible
+          ? 'pointer-events-auto opacity-100'
+          : 'pointer-events-none opacity-0'
+      }`}
+    >
+      {isMuted ? (
+        <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+      ) : (
+        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
+    </button>
+  )
+}
 
 export type SceneGroup =
   | 'reels'
@@ -38,7 +89,8 @@ interface DesktopSceneStageProps {
   scene: number
   content: SiteContent
   isModalOpen: boolean
-  onOpenVideo: (index: number) => void
+  focusedCardKey: string | null
+  onFocusVideo: (payload: FocusedVideoPayload) => void
   selectedPackage: string | null
   onSelectPackage: (name: string) => void
 }
@@ -47,13 +99,17 @@ export function DesktopSceneStage({
   scene,
   content,
   isModalOpen,
-  onOpenVideo,
+  focusedCardKey,
+  onFocusVideo,
   selectedPackage,
   onSelectPackage,
 }: DesktopSceneStageProps) {
   const group = getSceneGroup(scene)
-  const reels = content.reels.slice(0, 3)
-  const landscapeVideos = content.landscapeShowcase.videos.slice(0, 2)
+  const reels = useMemo(() => content.reels.slice(0, 3), [content.reels])
+  const landscapeVideos = useMemo(
+    () => content.landscapeShowcase.videos.slice(0, 2),
+    [content.landscapeShowcase.videos],
+  )
   const visibleCollabs = content.collaborations.items.filter(
     (item) => item.visible,
   )
@@ -88,77 +144,302 @@ export function DesktopSceneStage({
     }
   }, [])
 
-  const reelVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
-  const landscapeVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
-  const [hoveredReelId, setHoveredReelId] = useState<string | null>(null)
+  const reducedMotion = useReducedMotion()
+  const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map())
+  const previewTimesRef = useRef<Map<string, number>>(new Map())
+  const hoverTokenRef = useRef(0)
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null)
+  const [soundEnabled, setSoundEnabled] = useState(true)
+  const [isActuallyMuted, setIsActuallyMuted] = useState(false)
   const [reelErrorIds, setReelErrorIds] = useState<Record<string, boolean>>({})
   const [landscapeErrorIds, setLandscapeErrorIds] = useState<
     Record<string, boolean>
   >({})
 
-  const pauseAllReels = useCallback((exceptId?: string) => {
-    reelVideoRefs.current.forEach((video, id) => {
-      if (id !== exceptId) {
-        video.pause()
-        if (video.readyState >= 2) {
-          video.currentTime = PREVIEW_TIME
-        }
+  const soundEnabledRef = useRef(true)
+  const audioUnlockedRef = useRef(false)
+  const isModalOpenRef = useRef(isModalOpen)
+  const groupRef = useRef(group)
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled
+  }, [soundEnabled])
+
+  useEffect(() => {
+    isModalOpenRef.current = isModalOpen
+  }, [isModalOpen])
+
+  useEffect(() => {
+    groupRef.current = group
+  }, [group])
+
+  const registerVideo = useCallback(
+    (key: string, previewTime: number) => (el: HTMLVideoElement | null) => {
+      if (el) {
+        videoRefs.current.set(key, el)
+        previewTimesRef.current.set(key, previewTime)
+      } else {
+        videoRefs.current.delete(key)
+        previewTimesRef.current.delete(key)
       }
+    },
+    [],
+  )
+
+  const stopVideoInstant = useCallback(
+    (video: HTMLVideoElement, previewTime: number) => {
+      video.pause()
+      video.muted = true
+      try {
+        video.currentTime = previewTime
+      } catch {
+        // Ignore seek errors before metadata is loaded
+      }
+    },
+    [],
+  )
+
+  const pauseAllVideos = useCallback(
+    (exceptKey?: string) => {
+      videoRefs.current.forEach((video, key) => {
+        if (key !== exceptKey) {
+          stopVideoInstant(video, previewTimesRef.current.get(key) ?? 0)
+        }
+      })
+    },
+    [stopVideoInstant],
+  )
+
+  const stopAllHoverPlayback = useCallback(() => {
+    hoverTokenRef.current += 1
+    setHoveredKey(null)
+    pauseAllVideos()
+  }, [pauseAllVideos])
+
+  // Unlock browser audio flag on first user interaction
+  useEffect(() => {
+    const unlock = () => {
+      audioUnlockedRef.current = true
+    }
+
+    window.addEventListener('pointerdown', unlock, {
+      once: true,
+      passive: true,
     })
+    window.addEventListener('keydown', unlock, {
+      once: true,
+      passive: true,
+    })
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
   }, [])
 
-  const pauseAllLandscape = useCallback((exceptId?: string) => {
-    landscapeVideoRefs.current.forEach((video, id) => {
-      if (id !== exceptId) {
-        video.pause()
-        if (video.readyState >= 2) {
-          video.currentTime = 0.1
-        }
-      }
-    })
-  }, [])
-
+  // Stop playback on modal open
   useEffect(() => {
     if (isModalOpen) {
-      pauseAllReels()
-      pauseAllLandscape()
-      setHoveredReelId(null)
+      stopAllHoverPlayback()
     }
-  }, [isModalOpen, pauseAllReels, pauseAllLandscape])
+  }, [isModalOpen, stopAllHoverPlayback])
 
+  // Stop playback on any scene change
   useEffect(() => {
-    if (group !== 'reels') {
-      pauseAllReels()
-      setHoveredReelId(null)
-    }
-    if (group !== 'landscape') {
-      pauseAllLandscape()
-    }
-  }, [group, pauseAllReels, pauseAllLandscape])
+    stopAllHoverPlayback()
+  }, [scene, stopAllHoverPlayback])
 
-  const handleReelMouseEnter = (id: string) => {
-    setHoveredReelId(id)
-    pauseAllReels(id)
-    const video = reelVideoRefs.current.get(id)
-    if (video && !reelErrorIds[id]) {
-      video.play().catch(() => {})
-    }
-  }
-
-  const handleReelMouseLeave = (id: string) => {
-    setHoveredReelId((prev) => (prev === id ? null : prev))
-    const video = reelVideoRefs.current.get(id)
-    if (video && !reelErrorIds[id]) {
-      video.pause()
-      if (video.readyState >= 2) {
-        video.currentTime = PREVIEW_TIME
+  // Stop immediately when tab goes to background
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopAllHoverPlayback()
       }
     }
-  }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [stopAllHoverPlayback])
+
+  // Invalidate pending async play callbacks on unmount
+  useEffect(() => {
+    return () => {
+      hoverTokenRef.current += 1
+    }
+  }, [])
+
+  const handleToggleAudio = useCallback(
+    (key: string) => (e: MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      audioUnlockedRef.current = true
+
+      const video = videoRefs.current.get(key)
+      if (!video) return
+
+      if (video.muted) {
+        video.muted = false
+        video.volume = 0.85
+        soundEnabledRef.current = true
+        setSoundEnabled(true)
+        setIsActuallyMuted(false)
+        video.play().catch(() => {})
+      } else {
+        video.muted = true
+        soundEnabledRef.current = false
+        setSoundEnabled(false)
+        setIsActuallyMuted(true)
+      }
+    },
+    [],
+  )
+
+  const handleVideoMouseEnter = useCallback(
+    (key: string) => {
+      const isReel = key.startsWith('reel-')
+      const isLandscape = key.startsWith('landscape-')
+      if (isModalOpenRef.current) return
+      if (isReel && groupRef.current !== 'reels') return
+      if (isLandscape && groupRef.current !== 'landscape') return
+
+      const video = videoRefs.current.get(key)
+      if (!video) return
+
+      const token = ++hoverTokenRef.current
+      pauseAllVideos(key)
+      setHoveredKey(key)
+
+      const resetToStart = () => {
+        if (token !== hoverTokenRef.current) return
+        try {
+          video.currentTime = 0
+        } catch {
+          // Ignore seek errors
+        }
+      }
+
+      if (video.readyState >= 1) {
+        resetToStart()
+      } else {
+        video.addEventListener('loadedmetadata', resetToStart, { once: true })
+      }
+
+      if (soundEnabledRef.current) {
+        video.muted = false
+        video.volume = 0.85
+        video
+          .play()
+          .then(() => {
+            if (token !== hoverTokenRef.current) {
+              video.pause()
+              video.muted = true
+              return
+            }
+            setIsActuallyMuted(false)
+          })
+          .catch(() => {
+            if (token !== hoverTokenRef.current) return
+            video.muted = true
+            video.play().catch(() => {})
+            setIsActuallyMuted(true)
+          })
+      } else {
+        video.muted = true
+        video.play().catch(() => {})
+        setIsActuallyMuted(true)
+      }
+    },
+    [pauseAllVideos],
+  )
+
+  const handleVideoMouseLeave = useCallback(
+    (key: string) => {
+      hoverTokenRef.current += 1
+      const video = videoRefs.current.get(key)
+      if (video) {
+        stopVideoInstant(video, previewTimesRef.current.get(key) ?? 0)
+      }
+      setHoveredKey((prev) => (prev === key ? null : prev))
+    },
+    [stopVideoInstant],
+  )
+
+  const handleReelClick = useCallback(
+    (index: number, e: MouseEvent<HTMLButtonElement>) => {
+      const reel = reels[index]
+      if (!reel || !reel.videoSrc || reelErrorIds[reel.id]) return
+      const key = `reel-${index}`
+      const sourceRect = e.currentTarget.getBoundingClientRect()
+      const video = videoRefs.current.get(key)
+      const startTime =
+        video && !video.paused && hoveredKey === key ? video.currentTime : 0
+
+      const playableItems: FocusVideoItem[] = []
+      let initialIndex = 0
+      reels.forEach((r, i) => {
+        if (!r.videoSrc || reelErrorIds[r.id]) return
+        if (i === index) initialIndex = playableItems.length
+        playableItems.push({ ...r, aspect: '9/16', cardKey: `reel-${i}` })
+      })
+      if (playableItems.length === 0) return
+
+      stopAllHoverPlayback()
+      onFocusVideo({
+        cardKey: key,
+        sourceRect,
+        startTime,
+        items: playableItems,
+        initialIndex,
+      })
+    },
+    [hoveredKey, onFocusVideo, reelErrorIds, reels, stopAllHoverPlayback],
+  )
+
+  const handleLandscapeClick = useCallback(
+    (index: number, e: MouseEvent<HTMLButtonElement>) => {
+      const item = landscapeVideos[index]
+      if (!item || !item.videoSrc || landscapeErrorIds[item.id]) return
+      const key = `landscape-${index}`
+      const sourceRect = e.currentTarget.getBoundingClientRect()
+      const video = videoRefs.current.get(key)
+      const startTime =
+        video && !video.paused && hoveredKey === key ? video.currentTime : 0
+
+      const playableItems: FocusVideoItem[] = []
+      let initialIndex = 0
+      landscapeVideos.forEach((v, i) => {
+        if (!v.videoSrc || landscapeErrorIds[v.id]) return
+        if (i === index) initialIndex = playableItems.length
+        playableItems.push({ ...v, aspect: '16/9', cardKey: `landscape-${i}` })
+      })
+      if (playableItems.length === 0) return
+
+      stopAllHoverPlayback()
+      onFocusVideo({
+        cardKey: key,
+        sourceRect,
+        startTime,
+        items: playableItems,
+        initialIndex,
+      })
+    },
+    [
+      hoveredKey,
+      landscapeErrorIds,
+      landscapeVideos,
+      onFocusVideo,
+      stopAllHoverPlayback,
+    ],
+  )
+
+  const anyReelHovered =
+    group === 'reels' && Boolean(hoveredKey?.startsWith('reel-'))
+  const anyLandscapeHovered =
+    group === 'landscape' && Boolean(hoveredKey?.startsWith('landscape-'))
 
   return (
     <main
       ref={stageRef}
+      data-reel-hovered={anyReelHovered ? 'true' : undefined}
       className="relative isolate h-full w-full overflow-hidden bg-[var(--bg-cinema)]"
     >
       <AnimatePresence mode="wait">
@@ -221,77 +502,108 @@ export function DesktopSceneStage({
                   className="flex items-center justify-center gap-5 xl:gap-7"
                 >
                   {reels.map((reel, index) => {
-                    const isHovered = hoveredReelId === reel.id
+                    const key = `reel-${index}`
+                    const isFocusedSource = focusedCardKey === key
+                    const isHovered = hoveredKey === key && !isFocusedSource
+                    const isDimmed = anyReelHovered && !isHovered
                     const hasError = Boolean(reelErrorIds[reel.id])
+                    const effectiveSrc = withPreviewFragment(
+                      reel.videoSrc,
+                      PREVIEW_TIME,
+                    )
+                    const previewTime = parsePreviewTime(effectiveSrc)
+                    const shouldZoom = isHovered && !reducedMotion
+
                     return (
-                      <motion.button
+                      <motion.div
                         key={reel.id}
-                        type="button"
-                        initial={{
-                          y: '110vh',
-                          rotateX: 68,
-                          opacity: 1,
-                        }}
-                        animate={{
-                          y: 0,
-                          rotateX: 0,
-                          opacity: 1,
-                        }}
+                        data-focus-slot={key}
+                        initial={{ y: '110vh', rotateX: 68 }}
+                        animate={{ y: 0, rotateX: 0 }}
                         transition={{
-                          duration: isInitialReelsLoad ? 1.35 : 0.65,
-                          delay: index * 0.12,
-                          ease: CINEMA_EASE,
+                          y: {
+                            duration: isInitialReelsLoad ? 1.35 : 0.65,
+                            delay: index * 0.12,
+                            ease: CINEMA_EASE,
+                          },
+                          rotateX: {
+                            duration: isInitialReelsLoad ? 1.35 : 0.65,
+                            delay: index * 0.12,
+                            ease: CINEMA_EASE,
+                          },
                         }}
                         style={{ transformOrigin: 'center bottom' }}
-                        onMouseEnter={() => handleReelMouseEnter(reel.id)}
-                        onMouseLeave={() => handleReelMouseLeave(reel.id)}
-                        onClick={() => onOpenVideo(index)}
-                        aria-label={`Play ${reel.title} with sound`}
-                        className="group relative block aspect-[9/16] w-[min(21.4vh,15.5vw)] shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)] lg:w-[min(23.6vh,15.5vw)] xl:w-[min(25.9vh,15.5vw)]"
+                        className={`relative shrink-0 will-change-transform ${
+                          isHovered ? 'z-10' : 'z-0'
+                        }`}
                       >
-                        {!hasError ? (
-                          <video
-                            ref={(el) => {
-                              if (el) reelVideoRefs.current.set(reel.id, el)
-                              else reelVideoRefs.current.delete(reel.id)
-                            }}
-                            src={`${reel.videoSrc}#t=${PREVIEW_TIME}`}
-                            poster={reel.poster || undefined}
-                            muted
-                            loop
-                            playsInline
-                            preload="auto"
-                            onLoadedData={(e) => {
-                              if (
-                                e.currentTarget.currentTime <
-                                PREVIEW_TIME - 0.1
-                              ) {
-                                e.currentTarget.currentTime = PREVIEW_TIME
-                              }
-                            }}
-                            onError={() =>
-                              setReelErrorIds((prev) => ({
-                                ...prev,
-                                [reel.id]: true,
-                              }))
-                            }
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[var(--surface-panel)]">
-                            <Play className="h-5 w-5 text-[var(--ink-secondary)]" />
-                          </div>
-                        )}
-
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#F2F0EB]/45 bg-[#050505]/60 text-[#F2F0EB] backdrop-blur-sm transition-opacity duration-200 ${
-                            isHovered ? 'opacity-100' : 'opacity-0'
-                          }`}
+                        <div
+                          onMouseEnter={() =>
+                            !hasError && handleVideoMouseEnter(key)
+                          }
+                          onMouseLeave={() => handleVideoMouseLeave(key)}
+                          style={{
+                            transform: shouldZoom
+                              ? 'scale(1.06) translateZ(0)'
+                              : 'scale(1) translateZ(0)',
+                            opacity: isDimmed ? 0.72 : 1,
+                            transition:
+                              'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease',
+                            willChange: 'transform',
+                          }}
+                          className="relative"
                         >
-                          <Play className="ml-0.5 h-4 w-4 fill-current" />
-                        </span>
-                      </motion.button>
+                          <button
+                            type="button"
+                            data-focus-card-key={key}
+                            onClick={(e) => handleReelClick(index, e)}
+                            aria-label={`Play ${reel.title}`}
+                            style={isFocusedSource ? { opacity: 0 } : undefined}
+                            className="group relative block aspect-[9/16] w-[min(21.4vh,15.5vw)] cursor-pointer overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)] lg:w-[min(23.6vh,15.5vw)] xl:w-[min(25.9vh,15.5vw)]"
+                          >
+                            {!hasError ? (
+                              <video
+                                ref={registerVideo(key, previewTime)}
+                                src={effectiveSrc}
+                                poster={reel.poster || undefined}
+                                muted
+                                loop
+                                playsInline
+                                preload="auto"
+                                onLoadedData={(e) => {
+                                  if (
+                                    previewTime > 0 &&
+                                    hoveredKey !== key &&
+                                    e.currentTarget.currentTime <
+                                      previewTime - 0.1
+                                  ) {
+                                    e.currentTarget.currentTime = previewTime
+                                  }
+                                }}
+                                onError={() =>
+                                  setReelErrorIds((prev) => ({
+                                    ...prev,
+                                    [reel.id]: true,
+                                  }))
+                                }
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-[var(--surface-panel)]">
+                                <Play className="h-5 w-5 text-[var(--ink-secondary)]" />
+                              </div>
+                            )}
+                          </button>
+
+                          {!hasError && (
+                            <HoverAudioToggle
+                              isVisible={isHovered}
+                              isMuted={isActuallyMuted || !soundEnabled}
+                              onToggle={handleToggleAudio(key)}
+                            />
+                          )}
+                        </div>
+                      </motion.div>
                     )
                   })}
                 </div>
@@ -412,12 +724,24 @@ export function DesktopSceneStage({
             >
               {landscapeVideos.map((item, index) => {
                 const isLeft = index === 0
+                const key = `landscape-${index}`
+                const isFocusedSource = focusedCardKey === key
                 const hasVideo =
                   Boolean(item.videoSrc) && !landscapeErrorIds[item.id]
+                const isHovered = hasVideo && hoveredKey === key && !isFocusedSource
+                const isDimmed = anyLandscapeHovered && !isHovered
+                const effectiveSrc = hasVideo
+                  ? withPreviewFragment(item.videoSrc, 0.1)
+                  : ''
+                const previewTime = hasVideo
+                  ? parsePreviewTime(effectiveSrc)
+                  : 0
+                const shouldZoom = isHovered && !reducedMotion
 
                 return (
                   <motion.div
                     key={item.id}
+                    data-focus-slot={key}
                     initial={{
                       x: isLeft ? '-10vw' : '10vw',
                       y: '10vh',
@@ -444,103 +768,111 @@ export function DesktopSceneStage({
                     }
                     transition={{ duration: 0.42, ease: CINEMA_EASE }}
                     style={{ transformOrigin: 'center center' }}
-                    className="w-[42vw] max-w-[660px] shrink-0 will-change-transform"
+                    className={`relative w-[42vw] max-w-[660px] shrink-0 will-change-transform ${
+                      isHovered ? 'z-10' : 'z-0'
+                    }`}
                   >
-                    <button
-                      type="button"
+                    <div
                       onMouseEnter={() => {
-                        if (!hasVideo) return
-                        pauseAllLandscape(item.id)
-                        landscapeVideoRefs.current
-                          .get(item.id)
-                          ?.play()
-                          .catch(() => {})
+                        if (hasVideo) handleVideoMouseEnter(key)
                       }}
                       onMouseLeave={() => {
-                        if (!hasVideo) return
-                        const video = landscapeVideoRefs.current.get(item.id)
-                        if (video) {
-                          video.pause()
-                          if (video.readyState >= 2) video.currentTime = 0.1
-                        }
+                        if (hasVideo) handleVideoMouseLeave(key)
                       }}
-                      onClick={() => onOpenVideo(reels.length + index)}
-                      aria-label={`Open ${item.title}`}
-                      className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 hover:border-[var(--hairline-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)]"
+                      style={
+                        hasVideo
+                          ? {
+                              transform: shouldZoom
+                                ? 'scale(1.06) translateZ(0)'
+                                : 'scale(1) translateZ(0)',
+                              opacity: isDimmed ? 0.72 : 1,
+                              transition:
+                                'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease',
+                              willChange: 'transform',
+                            }
+                          : undefined
+                      }
+                      className="relative"
                     >
-                      {hasVideo ? (
-                        <video
-                          ref={(el) => {
-                            if (el) landscapeVideoRefs.current.set(item.id, el)
-                            else landscapeVideoRefs.current.delete(item.id)
-                          }}
-                          src={`${item.videoSrc}#t=0.1`}
-                          poster={item.poster || undefined}
-                          muted
-                          loop
-                          playsInline
-                          preload="metadata"
-                          onError={() =>
-                            setLandscapeErrorIds((prev) => ({
-                              ...prev,
-                              [item.id]: true,
-                            }))
-                          }
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col justify-between p-5 sm:p-7">
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--ink-secondary)] uppercase tabular-nums">
-                              16:9 • SLOT {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <span className="h-px w-8 bg-[var(--hairline-strong)]" />
-                          </div>
-
-                          <div className="flex flex-col items-center justify-center gap-2 text-center">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-[var(--ink-secondary)] transition-colors duration-200 group-hover:border-[var(--ink-primary)] group-hover:text-[var(--ink-primary)]">
-                              <Play className="ml-0.5 h-4 w-4" />
-                            </span>
-                          </div>
-
-                          <div className="flex items-end justify-between gap-4 border-t border-[var(--hairline)] pt-3.5">
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium tracking-tight text-[var(--ink-primary)]">
-                                {item.title}
-                              </p>
-                              <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-secondary)] uppercase">
-                                {item.category}
-                              </p>
+                      <button
+                        type="button"
+                        data-focus-card-key={key}
+                        onClick={(e) => handleLandscapeClick(index, e)}
+                        aria-label={`Open ${item.title}`}
+                        style={isFocusedSource ? { opacity: 0 } : undefined}
+                        className={`group relative block aspect-video w-full overflow-hidden rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-panel)] text-left shadow-[var(--media-shadow)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cinema)] ${
+                          hasVideo
+                            ? 'cursor-pointer hover:border-[var(--hairline-strong)]'
+                            : 'cursor-default'
+                        }`}
+                      >
+                        {hasVideo ? (
+                          <video
+                            ref={registerVideo(key, previewTime)}
+                            src={effectiveSrc}
+                            poster={item.poster || undefined}
+                            muted
+                            loop
+                            playsInline
+                            preload="auto"
+                            onLoadedData={(e) => {
+                              if (
+                                previewTime > 0 &&
+                                hoveredKey !== key &&
+                                e.currentTarget.currentTime <
+                                  previewTime - 0.05
+                              ) {
+                                e.currentTarget.currentTime = previewTime
+                              }
+                            }}
+                            onError={() =>
+                              setLandscapeErrorIds((prev) => ({
+                                ...prev,
+                                [item.id]: true,
+                              }))
+                            }
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col justify-between p-5 sm:p-7">
+                            <div className="flex items-center justify-between">
+                              <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--ink-secondary)] uppercase tabular-nums">
+                                16:9 • SLOT {String(index + 1).padStart(2, '0')}
+                              </span>
+                              <span className="h-px w-8 bg-[var(--hairline-strong)]" />
                             </div>
-                            <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-secondary)] uppercase">
-                              Ready
-                            </span>
+
+                            <div className="flex flex-col items-center justify-center gap-2 text-center">
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-[var(--ink-secondary)] transition-colors duration-200 group-hover:border-[var(--ink-primary)] group-hover:text-[var(--ink-primary)]">
+                                <Play className="ml-0.5 h-4 w-4" />
+                              </span>
+                            </div>
+
+                            <div className="flex items-end justify-between gap-4 border-t border-[var(--hairline)] pt-3.5">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium tracking-tight text-[var(--ink-primary)]">
+                                  {item.title}
+                                </p>
+                                <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-secondary)] uppercase">
+                                  {item.category}
+                                </p>
+                              </div>
+                              <span className="shrink-0 font-mono text-[10px] tracking-[0.14em] text-[var(--ink-secondary)] uppercase">
+                                Ready
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </button>
 
                       {hasVideo && (
-                        <>
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050505]/85 to-transparent"
-                          />
-                          <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-end justify-between gap-4">
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium text-[#F2F0EB]">
-                                {item.title}
-                              </p>
-                              <p className="font-mono text-[10px] tracking-[0.16em] text-[#8A8A8A] uppercase">
-                                {item.category}
-                              </p>
-                            </div>
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F2F0EB]/40 bg-[#050505]/70 text-[#F2F0EB] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                            </span>
-                          </div>
-                        </>
+                        <HoverAudioToggle
+                          isVisible={isHovered}
+                          isMuted={isActuallyMuted || !soundEnabled}
+                          onToggle={handleToggleAudio(key)}
+                        />
                       )}
-                    </button>
+                    </div>
                   </motion.div>
                 )
               })}

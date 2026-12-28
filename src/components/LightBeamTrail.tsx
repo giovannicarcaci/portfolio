@@ -879,7 +879,7 @@ export function LightBeamTrail({
         height={size.h}
         viewBox={`0 0 ${size.w} ${size.h}`}
         overflow="hidden"
-        className="pointer-events-none fixed inset-0 z-20 hidden h-full w-full lg:block"
+        className="pointer-events-none fixed inset-0 z-20 hidden h-full w-full opacity-100 transition-opacity duration-[240ms] ease-out [[data-reel-hovered=true]_&]:opacity-25 lg:block"
         style={{ visibility: frontVisibility }}
       >
         <motion.g style={{ y: camY }}>

@@ -6,6 +6,10 @@ import {
   DesktopSceneStage,
   getSceneGroup,
 } from './components/DesktopSceneStage'
+import {
+  DesktopVideoFocus,
+  type FocusedVideoPayload,
+} from './components/DesktopVideoFocus'
 import { Footer } from './components/Footer'
 import { GlassSideNav } from './components/GlassSideNav'
 import { MobileExperience } from './components/MobileExperience'
@@ -74,8 +78,14 @@ export function App() {
   const [scene, setScene] = useState(0)
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const [focusedVideo, setFocusedVideo] = useState<FocusedVideoPayload | null>(
+    null,
+  )
+  const [activeFocusKey, setActiveFocusKey] = useState<string | null>(null)
 
   const isModalOpen = modalIndex !== null
+  const isFocusOpen = focusedVideo !== null
+  const isOverlayOpen = isModalOpen || isFocusOpen
 
   const sceneRef = useRef(0)
   const lockedUntilRef = useRef(0)
@@ -165,9 +175,9 @@ export function App() {
     [triggerSceneChange],
   )
 
-  // Global wheel anti-deadlock controller (desktop only, paused when modal open)
+  // Global wheel anti-deadlock controller (desktop only, paused when modal/focus open)
   useEffect(() => {
-    if (pathname !== '/' || !isDesktop || isModalOpen) return
+    if (pathname !== '/' || !isDesktop || isOverlayOpen) return
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
@@ -215,11 +225,11 @@ export function App() {
     return () => {
       window.removeEventListener('wheel', onWheel, { capture: true })
     }
-  }, [pathname, isDesktop, isModalOpen, triggerSceneChange])
+  }, [pathname, isDesktop, isOverlayOpen, triggerSceneChange])
 
-  // Keyboard navigation (desktop only, paused when modal open or input focused)
+  // Keyboard navigation (desktop only, paused when modal/focus open or input focused)
   useEffect(() => {
-    if (pathname !== '/' || !isDesktop || isModalOpen) return
+    if (pathname !== '/' || !isDesktop || isOverlayOpen) return
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -266,7 +276,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [pathname, isDesktop, isModalOpen, goToScene])
+  }, [pathname, isDesktop, isOverlayOpen, goToScene])
 
   const handleGoToContacts = useCallback(() => {
     if (isDesktop) {
@@ -283,8 +293,18 @@ export function App() {
     setSelectedPackage((prev) => (prev === name ? null : name))
   }, [])
 
-  const handleOpenVideo = useCallback((index: number) => {
-    setModalIndex(index)
+  const handleFocusVideo = useCallback((payload: FocusedVideoPayload) => {
+    setFocusedVideo(payload)
+    setActiveFocusKey(payload.cardKey)
+  }, [])
+
+  const handleActiveFocusKeyChange = useCallback((cardKey: string) => {
+    setActiveFocusKey(cardKey)
+  }, [])
+
+  const handleCloseFocus = useCallback(() => {
+    setFocusedVideo(null)
+    setActiveFocusKey(null)
   }, [])
 
   const handleOpenReel = useCallback((index: number) => {
@@ -301,6 +321,16 @@ export function App() {
   const handleCloseModal = useCallback(() => {
     setModalIndex(null)
   }, [])
+
+  // Close viewport-specific overlays if crossing desktop/mobile breakpoint
+  useEffect(() => {
+    if (isDesktop) {
+      setModalIndex(null)
+    } else {
+      setFocusedVideo(null)
+      setActiveFocusKey(null)
+    }
+  }, [isDesktop])
 
   const handleGoHome = useCallback(() => {
     window.history.pushState({}, '', '/')
@@ -336,10 +366,16 @@ export function App() {
                 <DesktopSceneStage
                   scene={scene}
                   content={content}
-                  isModalOpen={isModalOpen}
-                  onOpenVideo={handleOpenVideo}
+                  isModalOpen={isFocusOpen}
+                  focusedCardKey={activeFocusKey}
+                  onFocusVideo={handleFocusVideo}
                   selectedPackage={selectedPackage}
                   onSelectPackage={handleTogglePackage}
+                />
+                <DesktopVideoFocus
+                  payload={focusedVideo}
+                  onActiveKeyChange={handleActiveFocusKeyChange}
+                  onCloseComplete={handleCloseFocus}
                 />
               </>
             ) : (
@@ -361,15 +397,14 @@ export function App() {
                   contact={content.contact}
                   selectedPackage={selectedPackage}
                 />
+                <CinemaModal
+                  items={cinemaItems}
+                  selectedIndex={modalIndex}
+                  onClose={handleCloseModal}
+                  onChangeIndex={setModalIndex}
+                />
               </>
             )}
-
-            <CinemaModal
-              items={cinemaItems}
-              selectedIndex={modalIndex}
-              onClose={handleCloseModal}
-              onChangeIndex={setModalIndex}
-            />
           </>
         )}
       </div>
