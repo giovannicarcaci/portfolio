@@ -36,32 +36,42 @@ interface StageSize {
   h: number
 }
 
-type Point = [number, number]
+interface Point2D {
+  x: number
+  y: number
+}
+
+interface CubicSegment {
+  d: string
+  p0: Point2D
+  c1: Point2D
+  c2: Point2D
+  p1: Point2D
+  len: number
+  cumLen: number
+}
+
+interface SmoothPathResult {
+  d: string
+  segments: CubicSegment[]
+  cumLengths: number[]
+  totalLen: number
+}
 
 interface SegmentSpec {
-  id: 'topReels' | 'exitLeft'
+  id: 'topReels'
   standaloneD: string
   prefixD: string
 }
 
-interface Span {
-  start: number
-  len: number
-}
-
 interface MasterPathData {
   d: string
-  prefixDs: string[]
   topReelsSeg: SegmentSpec
-  exitLeftSeg: SegmentSpec
-  end: { x: number; y: number }
-}
-
-interface PathMetrics {
   totalLen: number
+  topLen: number
   stopLengths: number[]
-  topReelsSpan: Span
-  exitLeftSpan: Span
+  cumLengths: number[]
+  end: Point2D
 }
 
 interface LightBeamTrailProps {
@@ -74,6 +84,7 @@ const TIP_LEN = 55
 const BEAM_DURATION = 0.92
 const CAM_DURATION = 0.9
 const STOP_COUNT = 9
+const BEZIER_STEPS = 24
 
 function getBandIndex(scene: number): number {
   if (scene <= 2) return 0
@@ -145,33 +156,116 @@ function fallbackRect(key: BeamAnchorKey, size: StageSize): Rect {
   }
 }
 
-function catmullRomToCubicSegments(
-  points: Point[],
-  tension = 0.5,
-): string[] {
+function cubicBezierLength(
+  p0: Point2D,
+  c1: Point2D,
+  c2: Point2D,
+  p1: Point2D,
+  steps = BEZIER_STEPS,
+): number {
+  let len = 0
+  let px = p0.x
+  let py = p0.y
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps
+    const mt = 1 - t
+    const mt2 = mt * mt
+    const t2 = t * t
+    const x =
+      mt2 * mt * p0.x + 3 * mt2 * t * c1.x + 3 * mt * t2 * c2.x + t2 * t * p1.x
+    const y =
+      mt2 * mt * p0.y + 3 * mt2 * t * c1.y + 3 * mt * t2 * c2.y + t2 * t * p1.y
+    len += Math.hypot(x - px, y - py)
+    px = x
+    py = y
+  }
+  return len
+}
+
+function buildSmoothSegments(points: Point2D[]): CubicSegment[] {
   const n = points.length
   if (n < 2) return []
 
-  const factor = tension / 3
-  const segments: string[] = []
+  const pStart: Point2D = {
+    x: 2 * points[0].x - points[1].x,
+    y: 2 * points[0].y - points[1].y,
+  }
+  const pEnd: Point2D = {
+    x: 2 * points[n - 1].x - points[n - 2].x,
+    y: 2 * points[n - 1].y - points[n - 2].y,
+  }
+  const ext: Point2D[] = [pStart, ...points, pEnd]
+  const segments: CubicSegment[] = []
+  let cumLen = 0
 
   for (let i = 0; i < n - 1; i++) {
-    const p0 = points[i - 1] ?? points[i]
-    const p1 = points[i]
-    const p2 = points[i + 1]
-    const p3 = points[i + 2] ?? points[i + 1]
+    const p0 = ext[i]
+    const p1 = ext[i + 1]
+    const p2 = ext[i + 2]
+    const p3 = ext[i + 3]
 
-    const cp1x = p1[0] + (p2[0] - p0[0]) * factor
-    const cp1y = p1[1] + (p2[1] - p0[1]) * factor
-    const cp2x = p2[0] - (p3[0] - p1[0]) * factor
-    const cp2y = p2[1] - (p3[1] - p1[1]) * factor
+    const t0 = 0
+    const t1 = t0 + Math.max(Math.hypot(p1.x - p0.x, p1.y - p0.y), 1e-3) ** 0.5
+    const t2 = t1 + Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1e-3) ** 0.5
+    const t3 = t2 + Math.max(Math.hypot(p3.x - p2.x, p3.y - p2.y), 1e-3) ** 0.5
 
-    segments.push(
-      `C ${r1(cp1x)} ${r1(cp1y)}, ${r1(cp2x)} ${r1(cp2y)}, ${r1(p2[0])} ${r1(p2[1])}`,
-    )
+    const m1x =
+      (t2 - t1) *
+      ((p1.x - p0.x) / (t1 - t0) -
+        (p2.x - p0.x) / (t2 - t0) +
+        (p2.x - p1.x) / (t2 - t1))
+    const m1y =
+      (t2 - t1) *
+      ((p1.y - p0.y) / (t1 - t0) -
+        (p2.y - p0.y) / (t2 - t0) +
+        (p2.y - p1.y) / (t2 - t1))
+    const m2x =
+      (t2 - t1) *
+      ((p2.x - p1.x) / (t2 - t1) -
+        (p3.x - p1.x) / (t3 - t1) +
+        (p3.x - p2.x) / (t3 - t2))
+    const m2y =
+      (t2 - t1) *
+      ((p2.y - p1.y) / (t2 - t1) -
+        (p3.y - p1.y) / (t3 - t1) +
+        (p3.y - p2.y) / (t3 - t2))
+
+    const c1: Point2D = { x: p1.x + m1x / 3, y: p1.y + m1y / 3 }
+    const c2: Point2D = { x: p2.x - m2x / 3, y: p2.y - m2y / 3 }
+    const segLen = cubicBezierLength(p1, c1, c2, p2)
+    cumLen += segLen
+
+    segments.push({
+      d: `C ${r1(c1.x)} ${r1(c1.y)}, ${r1(c2.x)} ${r1(c2.y)}, ${r1(p2.x)} ${r1(p2.y)}`,
+      p0: p1,
+      c1,
+      c2,
+      p1: p2,
+      len: segLen,
+      cumLen,
+    })
   }
 
   return segments
+}
+
+export function buildSmoothPath(points: Point2D[]): SmoothPathResult {
+  if (points.length === 0) {
+    return { d: '', segments: [], cumLengths: [], totalLen: 0 }
+  }
+  const origin = `M ${r1(points[0].x)} ${r1(points[0].y)}`
+  if (points.length === 1) {
+    return { d: origin, segments: [], cumLengths: [0], totalLen: 0 }
+  }
+  const segments = buildSmoothSegments(points)
+  const cumLengths = [0, ...segments.map((s) => s.cumLen)]
+  const totalLen = cumLengths[cumLengths.length - 1]
+  return {
+    d: `${origin} ${segments.map((s) => s.d).join(' ')}`,
+    segments,
+    cumLengths,
+    totalLen,
+  }
 }
 
 function buildMasterPath(
@@ -196,246 +290,165 @@ function buildMasterPath(
   const rw = reels.w
   const rh = reels.h
 
-  // Right arc strictly clears "Reels, Long-Form..."
-  const rightLoopX = Math.max(
-    rx1 + 6,
-    Math.min(rx1 + 42, rightCopyLeft !== null ? rightCopyLeft - 26 : rx1 + 38),
-  )
+  // Guard rail: clamp against rightCopy only if strictly > rx1 + 54
+  const safeMaxRight =
+    rightCopyLeft !== null && rightCopyLeft > rx1 + 54
+      ? rightCopyLeft - 30
+      : rx1 + 52
+  const loopX = r1(Math.min(rx1 + 40, safeMaxRight))
+  const exit0X = r1(clamp(w * 0.185, w * 0.16, w * 0.22))
 
-  // Clean lower-left exit left of ContactRow / WhatsApp
-  const exit0X = r1(Math.max(w * 0.14, rx0 - 48))
-
-  // --- Band 1: Dual 16:9 (scene 3) & DaVinci Resolve (scene 4), y: H..2H ---
-  const gap16 = w >= 1280 ? 28 : 20
-  const slotW = (land.w - gap16) / 2
+  // --- Band 1: Dual 16:9 & DaVinci Resolve (scene 3..4), y: H..2H ---
   const lcx = land.x + land.w / 2
   const lcy = land.y + land.h / 2
 
-  // Exact visual geometry of Slot 02 in scene 4 (x: +6vw, scale: 0.72)
-  const s2W = slotW * 0.72
-  const s2H = slotW * (9 / 16) * 0.72
-  const s2CenterX = lcx + (gap16 + slotW) / 2 + w * 0.06
-  const s2Left = s2CenterX - s2W / 2
-  const s2Bot = lcy + s2H / 2
-
   // --- Band 2: About Me (scene 5), y: 2H..3H ---
-  const aboutRailX = r1(Math.max(24, about.x - 20))
+  const aboutRailX = r1(Math.max(24, about.x - 26))
   const ay0 = about.y
   const ay1 = about.y + about.h
-  const j12X = r1(aboutRailX + 56)
-  const j12Y = r1(h * 2)
+  const j12X = r1(clamp(aboutRailX + 52, w * 0.08, w * 0.1))
 
   // --- Band 3: Collaborations (scene 6), y: 3H..4H ---
   const cx0 = clients.x
   const cx1 = clients.x + clients.w
-  const cLogoY = clients.y + clients.h * 0.4
-  const j23X = r1(Math.max(aboutRailX + 96, cx0 - 92))
-  const j23Y = r1(h * 3)
+  const cPassY = clients.y + clients.h * 0.52
+  const j23X = r1(Math.max(aboutRailX + 100, cx0 - 110))
 
   // --- Band 4: Packages (scene 7), y: 4H..5H ---
   const px0 = pkg.x
   const px1 = pkg.x + pkg.w
-  const pyTop = Math.max(28, pkg.y - 16)
-  const pyBot = Math.min(h - 32, pkg.y + pkg.h + 26)
-  const pLeftEdge = Math.max(12, px0 - 16)
-  const pLeadSpan = Math.min(220, pkg.w * 0.24)
-  const pVertPad = Math.min(160, (pyBot - pyTop) * 0.32)
-  const j34X = r1(Math.min(px1 - 68, w - 92))
-  const j34Y = r1(h * 4)
+  const py0 = pkg.y
+  const py1 = pkg.y + pkg.h
+  const pTopY = r1(Math.max(76, py0 - 20))
+  const pLeftX = r1(px0 > 70 ? px0 - 38 : Math.max(12, px0 * 0.48))
+  const j34X = r1(Math.min(w - 72, Math.max(px1 - 90, cx1 + 110)))
+  const j45X = r1(
+    clamp(px0 > 120 ? pLeftX + 16 : w * 0.095, w * 0.09, w * 0.13),
+  )
 
   // --- Band 5: Contacts (scene 8), y: 5H..6H ---
-  const km = contacts.x + contacts.w / 2
-  const halfClose = Math.min(108, Math.max(72, contacts.w * 0.16))
-  const kCloseY = contacts.y + contacts.h - 62
-  const j45X = r1(Math.max(68, contacts.x - 44))
-  const j45Y = r1(h * 5)
-  const endX = r1(km + halfClose)
-  const endY = r1(h * 5 + kCloseY)
+  const kEndX = r1(clamp(w * 0.52, w * 0.5, w * 0.54))
+  const kEndY = r1(h * 5 + contacts.y + contacts.h - 62)
 
-  // Single C1-continuous Catmull-Rom waypoint chain across Bands 0..5
-  const points: Point[] = [
-    // === BAND 0: 3 Reels (P0..P10) ===
-    // P0 (0): soft diagonal entry far top-left (clear of "Giovanni Carcaci")
-    [Math.max(40, rx0 - 180), -32],
-    // P1 (1): sweeping concave descent toward reel 1 top-left
-    [rx0 - 58, ry0 - 10],
-    // P2 (2): z-20 — grazes top-left corner above skyline
-    [rx0 + 8, ry0 + 18],
-    // P3 (3): z-20 — taut rising diagonal across the 3 reels
-    [rx0 + rw * 0.52, ry0 - 10],
-    // P4 (4): z-20 -> z-0 — exits high on the right
-    [rx1 - 8, ry0 - 26],
-    // P5 (5): z-0 — wide continuous right arc (zero vertical wall)
-    [rightLoopX, ry0 + 38],
-    // P6 (6): z-0 — re-enters smoothly behind reel 3
-    [rx1 - 16, ry0 + rh * 0.44],
-    // P7 (7): z-0 — long diagonal sweep behind the 3 reels
-    [rx0 + rw * 0.25, ry1 - 55],
-    // P8 (8, stop 0): z-0 -> z-20 — emerges down-left continuing diagonal
-    [rx0 - 24, ry1 - 12],
-    // P9 (9, stop 1): z-20 — wide arc clear left of WhatsApp
-    [Math.max(w * 0.14, rx0 - 96), ry1 + 84],
-    // P10 (10, stop 2): z-20 — soft exit into Band 1 at y = H
-    [exit0X, h],
+  // Unified sparse waypoint chain across Bands 0..5 (single Centripetal Catmull-Rom spline)
+  const points: Point2D[] = [
+    // === BAND 0: 3 Reels (P0..P8) — 9 waypoints ===
+    // P0: ingresso alto a sinistra, fuori viewport (z-20)
+    { x: -0.02 * w, y: r1(Math.max(24, ry0 - rh * 0.22)) },
+    // P1: taglia il bordo alto del 1° reel solo in parte (z-20)
+    { x: r1(rx0 + rw * 0.13), y: r1(ry0 + rh * 0.0) },
+    // P2: attraversa davanti al 2° reel nella fascia alta (z-20)
+    { x: r1(rx0 + rw * 0.56), y: r1(ry0 + rh * 0.13) },
+    // P3: attraversa davanti al 3° reel nella fascia alta di soffitto (z-20)
+    { x: r1(rx1 - rw * 0.03), y: r1(ry0 + rh * 0.24) },
+    // P4 (stop 0): apice destro esterno — handover z-20 → z-0 (end of topLen)
+    { x: loopX, y: r1(ry0 + rh * 0.35) },
+    // P5: rientra morbida dietro il 3° reel in z-0
+    { x: r1(rx1 - rw * 0.05), y: r1(ry0 + rh * 0.5) },
+    // P6: diagonal descent behind reel 3 (z-0)
+    { x: rx1 - 76, y: ry0 + rh * 0.58 },
+    // P7 (stop 1): emerges softly down-left below reel 1 (z-0)
+    { x: rx0 - 12, y: ry1 + 26 },
+    // P8 (stop 2): crosses y = H at 0.16..0.22 * W
+    { x: exit0X, y: h },
 
-    // === BAND 1: Single clean diagonal behind "DaVinci Resolve" -> Slot 02 ===
-    [lcx - 150, h + lcy - 78],
-    [lcx, h + lcy], // stop 3
-    [s2Left + 8, h + Math.min(s2Bot - 40, lcy + 78)],
-    [s2Left + Math.min(s2W * 0.18, 72), h + s2Bot + 6],
-    [s2Left - 52, h + Math.min(h - 130, s2Bot + 74)], // stop 4
-    [j12X, j12Y],
+    // === BAND 1: DaVinci Resolve diagonal S-curve (P7..P9) — 3 waypoints ===
+    // P7 (stop 3): diagonal center behind "DaVinci Resolve"
+    { x: lcx - w * 0.02, y: h + lcy - h * 0.04 },
+    // P8: wide lower sweep without elbow under Slot 02
+    { x: lcx + w * 0.03, y: h + lcy + h * 0.16 },
+    // P9 (stop 4): smooth junction to About Me at y = 2H
+    { x: j12X, y: h * 2 },
 
-    // === BAND 2: About Me — clean vertical rail with wide ~54px entry/exit ===
-    [aboutRailX + 4, h * 2 + ay0 + 54],
-    [aboutRailX, h * 2 + ay0 + 110],
-    [aboutRailX, h * 2 + ay1 - 110],
-    [aboutRailX + 4, h * 2 + ay1 - 54],
-    [aboutRailX + 56, h * 2 + ay1 + 38], // stop 5
-    [j23X, j23Y],
+    // === BAND 2: About Me editorial left bow (P10..P12) — 3 waypoints ===
+    { x: aboutRailX + 6, y: h * 2 + ay0 + 30 },
+    { x: aboutRailX - 10, y: h * 2 + (ay0 + ay1) / 2 },
+    // P12 (stop 5): calm exit beside bottom of About Me
+    { x: aboutRailX + 18, y: h * 2 + ay1 - 8 },
 
-    // === BAND 3: Collaborations ===
-    [cx0 - 28, h * 3 + cLogoY],
-    [cx1 + 32, h * 3 + cLogoY + 2],
-    [Math.min(w - 56, cx1 + 88), h * 3 + cLogoY + 116], // stop 6
-    [j34X, j34Y],
+    // === BAND 3: Collaborations (P13..P16) — 4 waypoints ===
+    { x: j23X, y: h * 3 },
+    { x: cx0 + clients.w * 0.14, y: h * 3 + cPassY },
+    // P15 (stop 6): single wide arc past Andrea Bonetti (zero squiggle)
+    { x: Math.min(w - 58, cx1 + 128), y: h * 3 + cPassY + 26 },
+    // P16: clean top-right descent into Packages (away from Contacts pill)
+    { x: j34X, y: h * 4 },
 
-    // === BAND 4: Packages — wide 74px corners, damped rail approach ===
-    [px1 - 44, h * 4 + pyTop],
-    [Math.min(px1 - 120, px0 + pLeadSpan), h * 4 + pyTop],
-    [px0 + 74, h * 4 + pyTop],
-    [pLeftEdge, h * 4 + pyTop + 74],
-    [pLeftEdge, h * 4 + pyTop + pVertPad],
-    [pLeftEdge, h * 4 + pyBot - pVertPad],
-    [pLeftEdge, h * 4 + pyBot - 74],
-    [px0 + 74, h * 4 + pyBot],
-    [px0 + pLeadSpan, h * 4 + pyBot],
-    [px0 + pkg.w * 0.34, h * 4 + pyBot], // stop 7
-    [j45X, j45Y],
+    // === BAND 4: Packages (P17..P21) — 5 waypoints ===
+    { x: px1 - Math.min(180, pkg.w * 0.14), y: h * 4 + pTopY },
+    { x: px0 + pkg.w * 0.5, y: h * 4 + pTopY - 2 },
+    { x: px0 + 130, y: h * 4 + pTopY },
+    // P20: wide outer left pass beside card 01 (zero tight U-turn)
+    { x: pLeftX + 6, y: h * 4 + py0 + (py1 - py0) * 0.36 },
+    // P21 (stop 7): straight-diagonal exit at y = 5H
+    { x: j45X, y: h * 5 },
 
-    // === BAND 5: Contacts ===
-    [j45X, h * 5 + Math.max(contacts.y, kCloseY - 130)],
-    [km - halfClose - 32, endY - 6],
-    [km - halfClose + 16, endY],
-    [endX, endY], // stop 8
+    // === BAND 5: Contacts landing ribbon (P22..P24) — 3 waypoints ===
+    { x: j45X + (kEndX - j45X) * 0.42, y: kEndY - 82 },
+    { x: kEndX - 110, y: kEndY - 12 },
+    // P24 (stop 8): final glowing dot centered above buttons
+    { x: kEndX, y: kEndY },
   ]
 
-  const stopByPointIndex = new Map<number, number>([
-    [8, 0],
-    [9, 1],
-    [10, 2],
-    [12, 3],
-    [15, 4],
-    [21, 5],
-    [25, 6],
-    [36, 7],
-    [points.length - 1, 8],
-  ])
+  const stopPointIndices = [4, 7, 8, 9, 11, 14, 17, 23, points.length - 1]
 
-  const segs = catmullRomToCubicSegments(points, 0.5)
-  const origin = `M ${r1(points[0][0])} ${r1(points[0][1])}`
-  let masterD = origin
-  const prefixDs: string[] = new Array(STOP_COUNT).fill(origin)
+  const smooth = buildSmoothPath(points)
+  const origin = `M ${r1(points[0].x)} ${r1(points[0].y)}`
 
-  for (let i = 0; i < segs.length; i++) {
-    masterD += ` ${segs[i]}`
-    const stopIdx = stopByPointIndex.get(i + 1)
-    if (stopIdx !== undefined) {
-      prefixDs[stopIdx] = masterD
-    }
+  // Band 0 foreground layer strictly spans P0 -> P4 (upper pass up to right apex)
+  const topReelsEnd = 4
+  const topReelsSeg: SegmentSpec = {
+    id: 'topReels',
+    prefixD: origin,
+    standaloneD: `${origin} ${smooth.segments
+      .slice(0, topReelsEnd)
+      .map((s) => s.d)
+      .join(' ')}`,
   }
 
-  const sliceSeg = (
-    id: SegmentSpec['id'],
-    startIdx: number,
-    endIdx: number,
-  ): SegmentSpec => {
-    const prefixD =
-      startIdx === 0
-        ? origin
-        : `${origin} ${segs.slice(0, startIdx).join(' ')}`
-    const standaloneD = `M ${r1(points[startIdx][0])} ${r1(points[startIdx][1])} ${segs.slice(startIdx, endIdx).join(' ')}`
-    return { id, standaloneD, prefixD }
-  }
+  const totalLen = Math.max(1, smooth.totalLen)
+  const topLen = clamp(smooth.cumLengths[topReelsEnd] ?? 1, 1, totalLen)
+  const stopLengths = stopPointIndices.map((idx, i) =>
+    i === STOP_COUNT - 1
+      ? totalLen
+      : clamp(smooth.cumLengths[idx] ?? totalLen, 0, totalLen),
+  )
 
   return {
-    d: masterD,
-    prefixDs,
-    topReelsSeg: sliceSeg('topReels', 1, 4), // P1 -> P4 (z-20)
-    exitLeftSeg: sliceSeg('exitLeft', 8, 10), // P8 -> P10 (z-20)
-    end: { x: endX, y: endY },
-  }
-}
-
-function measurePathMetrics(master: MasterPathData): PathMetrics {
-  const fallback: PathMetrics = {
-    totalLen: 5400,
-    stopLengths: [1080, 1220, 1380, 1920, 2450, 3150, 3850, 4700, 5400],
-    topReelsSpan: { start: 260, len: 700 },
-    exitLeftSpan: { start: 1000, len: 380 },
-  }
-
-  if (typeof document === 'undefined') return fallback
-
-  const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  probe.setAttribute('d', master.d)
-  const totalLen = probe.getTotalLength()
-  if (!Number.isFinite(totalLen) || totalLen <= 0) return fallback
-
-  let prev = 0
-  const stopLengths = master.prefixDs.map((pd, i) => {
-    if (i === STOP_COUNT - 1) return totalLen
-    probe.setAttribute('d', pd)
-    const len = clamp(probe.getTotalLength(), prev, totalLen)
-    prev = len
-    return len
-  })
-
-  const spanFor = (seg: SegmentSpec): Span => {
-    probe.setAttribute('d', seg.prefixD)
-    const start = clamp(probe.getTotalLength(), 0, totalLen)
-    probe.setAttribute('d', seg.standaloneD)
-    const len = Math.max(1, probe.getTotalLength())
-    return { start, len }
-  }
-
-  return {
+    d: smooth.d,
+    topReelsSeg,
     totalLen,
+    topLen,
     stopLengths,
-    topReelsSpan: spanFor(master.topReelsSeg),
-    exitLeftSpan: spanFor(master.exitLeftSeg),
+    cumLengths: smooth.cumLengths,
+    end: { x: kEndX, y: kEndY },
   }
 }
 
 interface ForegroundSegmentProps {
   d: string
-  span: Span
+  topLen: number
   beamHeadPx: MotionValue<number>
   reducedMotion: boolean | null
 }
 
 function ForegroundSegment({
   d,
-  span,
+  topLen,
   beamHeadPx,
   reducedMotion,
 }: ForegroundSegmentProps) {
-  const safeLen = Math.max(1, span.len)
+  const safeLen = Math.max(1, topLen)
 
-  const dashOffset = useTransform(beamHeadPx, (px) => {
-    const localProgress = clamp((px - span.start) / safeLen, 0, 1)
-    return safeLen * (1 - localProgress)
-  })
-  const segOpacity = useTransform(beamHeadPx, (px) =>
-    px > span.start ? 1 : 0,
+  const dashOffset = useTransform(beamHeadPx, (h) =>
+    Math.max(0, safeLen - Math.min(h, safeLen)),
   )
-  const tipOffset = useTransform(beamHeadPx, (px) => TIP_LEN - (px - span.start))
-  const tipOpacity = useTransform(beamHeadPx, (px) =>
-    px > span.start + 1 && px < span.start + safeLen - 1 ? 1 : 0,
+  const tipOffset = useTransform(beamHeadPx, (h) => -(h - TIP_LEN))
+  const tipOpacity = useTransform(beamHeadPx, (h) =>
+    h > 1 && h <= safeLen + TIP_LEN ? 1 : 0,
   )
 
-  const dashFull = `${safeLen} ${safeLen}`
-  const dashTip = `${TIP_LEN} ${safeLen}`
+  const dashTip = `${TIP_LEN} ${safeLen + 200}`
 
   if (reducedMotion) {
     return (
@@ -444,8 +457,8 @@ function ForegroundSegment({
           d={d}
           fill="none"
           stroke="var(--beam-glow)"
-          strokeWidth={12}
-          opacity={0.18}
+          strokeWidth={14}
+          strokeOpacity={0.14}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -453,8 +466,8 @@ function ForegroundSegment({
           d={d}
           fill="none"
           stroke="var(--beam-glow)"
-          strokeWidth={6}
-          opacity={0.34}
+          strokeWidth={7}
+          strokeOpacity={0.28}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -471,26 +484,26 @@ function ForegroundSegment({
   }
 
   return (
-    <motion.g style={{ opacity: segOpacity }}>
+    <>
       <motion.path
         d={d}
         fill="none"
         stroke="var(--beam-glow)"
-        strokeWidth={12}
-        opacity={0.18}
+        strokeWidth={14}
+        strokeOpacity={0.14}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ strokeDasharray: dashFull, strokeDashoffset: dashOffset }}
+        style={{ strokeDasharray: safeLen, strokeDashoffset: dashOffset }}
       />
       <motion.path
         d={d}
         fill="none"
         stroke="var(--beam-glow)"
-        strokeWidth={6}
-        opacity={0.34}
+        strokeWidth={7}
+        strokeOpacity={0.28}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ strokeDasharray: dashFull, strokeDashoffset: dashOffset }}
+        style={{ strokeDasharray: safeLen, strokeDashoffset: dashOffset }}
       />
       <motion.path
         d={d}
@@ -499,13 +512,13 @@ function ForegroundSegment({
         strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={{ strokeDasharray: dashFull, strokeDashoffset: dashOffset }}
+        style={{ strokeDasharray: safeLen, strokeDashoffset: dashOffset }}
       />
       <motion.path
         d={d}
         fill="none"
-        stroke="#FDE68A"
-        strokeWidth={1.8}
+        stroke="var(--beam-tip)"
+        strokeWidth={3.4}
         strokeLinecap="round"
         strokeLinejoin="round"
         style={{
@@ -514,7 +527,20 @@ function ForegroundSegment({
           opacity: tipOpacity,
         }}
       />
-    </motion.g>
+      <motion.path
+        d={d}
+        fill="none"
+        stroke="#FEF3C7"
+        strokeWidth={1.3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{
+          strokeDasharray: dashTip,
+          strokeDashoffset: tipOffset,
+          opacity: tipOpacity,
+        }}
+      />
+    </>
   )
 }
 
@@ -542,8 +568,8 @@ export function LightBeamTrail({
     if (stageBox.width <= 0 || stageBox.height <= 0) return
 
     const resized =
-      Math.abs(sizeRef.current.w - stageBox.width) >= 2 ||
-      Math.abs(sizeRef.current.h - stageBox.height) >= 2
+      Math.abs(sizeRef.current.w - stageBox.width) > 2 ||
+      Math.abs(sizeRef.current.h - stageBox.height) > 2
 
     if (resized) {
       sizeRef.current = { w: stageBox.width, h: stageBox.height }
@@ -611,55 +637,67 @@ export function LightBeamTrail({
     setRects(rectsCacheRef.current)
   }, [activeAnchor, group, stageRef])
 
-  // Measure only on mount, when entering a new scene group, and on rAF-debounced window resize
+  // Measure on mount, group change, and ResizeObserver (>2px delta only)
   useEffect(() => {
     measure()
 
+    const stageEl = stageRef.current
+    if (!stageEl || typeof ResizeObserver === 'undefined') return
+
     let rafId = 0
-    const onResize = () => {
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      const { width, height } = entry.contentRect
+      if (
+        Math.abs(sizeRef.current.w - width) <= 2 &&
+        Math.abs(sizeRef.current.h - height) <= 2
+      ) {
+        return
+      }
       if (rafId) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
         rafId = 0
         measure()
       })
-    }
+    })
 
-    window.addEventListener('resize', onResize, { passive: true })
+    ro.observe(stageEl)
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', onResize)
+      ro.disconnect()
     }
-  }, [measure])
+  }, [measure, stageRef])
 
   const master = useMemo(
     () => buildMasterPath(size, rects, rightCopyLeft),
     [size, rects, rightCopyLeft],
   )
-  const metrics = useMemo(() => measurePathMetrics(master), [master])
 
   const camY = useMotionValue(-bandIndex * size.h)
   const beamHeadPx = useMotionValue(0)
-  const camTransform = useTransform(camY, (v) => `translate3d(0, ${v}px, 0)`)
 
-  const safeTotal = Math.max(1, metrics.totalLen)
+  const safeTotal = master.totalLen
   const drawOffset = useTransform(beamHeadPx, (px) =>
     Math.max(0, safeTotal - px),
   )
-  const tipOffset = useTransform(beamHeadPx, (px) => TIP_LEN - px)
+  const tipOffset = useTransform(beamHeadPx, (px) => -(px - TIP_LEN))
   const tipOpacity = useTransform(beamHeadPx, (px) => (px > 2 ? 1 : 0))
   const endDotOpacity = useTransform(beamHeadPx, (px) =>
     clamp((px - (safeTotal - 90)) / 90, 0, 1),
   )
+  const frontVisibility = useTransform(camY, (y) =>
+    scene >= 3 || y <= -size.h + 2 ? 'hidden' : 'visible',
+  )
 
-  const dashFull = `${safeTotal} ${safeTotal}`
-  const dashTip = `${TIP_LEN} ${safeTotal}`
+  const dashTip = `${TIP_LEN} ${safeTotal + 200}`
 
   const camAnimRef = useRef<ReturnType<typeof animate> | null>(null)
   const headAnimRef = useRef<ReturnType<typeof animate> | null>(null)
   const hasMountedRef = useRef(false)
 
   const clampedScene = clamp(scene, 0, STOP_COUNT - 1)
-  const targetHeadPx = metrics.stopLengths[clampedScene] ?? metrics.totalLen
+  const targetHeadPx = master.stopLengths[clampedScene] ?? master.totalLen
   const targetCamY = -bandIndex * size.h
 
   useEffect(() => {
@@ -695,172 +733,164 @@ export function LightBeamTrail({
     }
   }, [beamHeadPx, camY, reducedMotion, targetCamY, targetHeadPx])
 
-  const showFrontLayer = bandIndex === 0
-
   return (
     <>
-      {/* z-0 Back Layer — viewport-sized SVG, zero filters, zero masks */}
-      <div
+      {/* z-0 Back Layer — viewport-sized W x H SVG, stacked plain strokes */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden lg:block"
+        width={size.w}
+        height={size.h}
+        viewBox={`0 0 ${size.w} ${size.h}`}
+        overflow="hidden"
+        className="pointer-events-none fixed inset-0 z-0 hidden h-full w-full lg:block"
       >
-        <svg
-          width={size.w}
-          height={size.h}
-          viewBox={`0 0 ${size.w} ${size.h}`}
-          className="block h-full w-full"
-        >
-          <motion.g
-            style={{ transform: camTransform }}
-            className="will-change-transform"
-          >
-            {reducedMotion ? (
-              <>
-                <path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-glow)"
-                  strokeWidth={12}
-                  opacity={0.18}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-glow)"
-                  strokeWidth={6}
-                  opacity={0.34}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-core)"
-                  strokeWidth={2.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+        <motion.g style={{ y: camY }}>
+          {reducedMotion ? (
+            <>
+              <path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-glow)"
+                strokeWidth={14}
+                strokeOpacity={0.14}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-glow)"
+                strokeWidth={7}
+                strokeOpacity={0.28}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-core)"
+                strokeWidth={2.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle
+                cx={master.end.x}
+                cy={master.end.y}
+                r={4}
+                fill="var(--beam-tip)"
+              />
+            </>
+          ) : (
+            <>
+              <motion.path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-glow)"
+                strokeWidth={14}
+                strokeOpacity={0.14}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  strokeDasharray: safeTotal,
+                  strokeDashoffset: drawOffset,
+                }}
+              />
+              <motion.path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-glow)"
+                strokeWidth={7}
+                strokeOpacity={0.28}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  strokeDasharray: safeTotal,
+                  strokeDashoffset: drawOffset,
+                }}
+              />
+              <motion.path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-core)"
+                strokeWidth={2.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  strokeDasharray: safeTotal,
+                  strokeDashoffset: drawOffset,
+                }}
+              />
+              <motion.path
+                d={master.d}
+                fill="none"
+                stroke="var(--beam-tip)"
+                strokeWidth={3.4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  strokeDasharray: dashTip,
+                  strokeDashoffset: tipOffset,
+                  opacity: tipOpacity,
+                }}
+              />
+              <motion.path
+                d={master.d}
+                fill="none"
+                stroke="#FEF3C7"
+                strokeWidth={1.3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  strokeDasharray: dashTip,
+                  strokeDashoffset: tipOffset,
+                  opacity: tipOpacity,
+                }}
+              />
+              <motion.g style={{ opacity: endDotOpacity }}>
+                <circle
+                  cx={master.end.x}
+                  cy={master.end.y}
+                  r={8}
+                  fill="var(--beam-glow)"
+                  opacity={0.32}
                 />
                 <circle
                   cx={master.end.x}
                   cy={master.end.y}
-                  r={4}
-                  fill="var(--beam-tip)"
+                  r={3.8}
+                  fill="var(--beam-core)"
                 />
-              </>
-            ) : (
-              <>
-                <motion.path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-glow)"
-                  strokeWidth={12}
-                  opacity={0.18}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: dashFull,
-                    strokeDashoffset: drawOffset,
-                  }}
+                <circle
+                  cx={master.end.x}
+                  cy={master.end.y}
+                  r={1.6}
+                  fill="#FEF3C7"
                 />
-                <motion.path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-glow)"
-                  strokeWidth={6}
-                  opacity={0.34}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: dashFull,
-                    strokeDashoffset: drawOffset,
-                  }}
-                />
-                <motion.path
-                  d={master.d}
-                  fill="none"
-                  stroke="var(--beam-core)"
-                  strokeWidth={2.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: dashFull,
-                    strokeDashoffset: drawOffset,
-                  }}
-                />
-                <motion.path
-                  d={master.d}
-                  fill="none"
-                  stroke="#FDE68A"
-                  strokeWidth={1.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: dashTip,
-                    strokeDashoffset: tipOffset,
-                    opacity: tipOpacity,
-                  }}
-                />
-                <motion.g style={{ opacity: endDotOpacity }}>
-                  <circle
-                    cx={master.end.x}
-                    cy={master.end.y}
-                    r={8}
-                    fill="var(--beam-glow)"
-                    opacity={0.32}
-                  />
-                  <circle
-                    cx={master.end.x}
-                    cy={master.end.y}
-                    r={3.8}
-                    fill="var(--beam-core)"
-                  />
-                  <circle
-                    cx={master.end.x}
-                    cy={master.end.y}
-                    r={1.6}
-                    fill="#FDE68A"
-                  />
-                </motion.g>
-              </>
-            )}
-          </motion.g>
-        </svg>
-      </div>
+              </motion.g>
+            </>
+          )}
+        </motion.g>
+      </svg>
 
-      {/* z-20 Front Layer — mounted ONLY on Band 0 (scene 0..2), only 2 mini-segments */}
-      {showFrontLayer && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-20 hidden overflow-hidden lg:block"
-        >
-          <svg
-            width={size.w}
-            height={size.h}
-            viewBox={`0 0 ${size.w} ${size.h}`}
-            className="block h-full w-full"
-          >
-            <motion.g
-              style={{ transform: camTransform }}
-              className="will-change-transform"
-            >
-              <ForegroundSegment
-                d={master.topReelsSeg.standaloneD}
-                span={metrics.topReelsSpan}
-                beamHeadPx={beamHeadPx}
-                reducedMotion={reducedMotion}
-              />
-              <ForegroundSegment
-                d={master.exitLeftSeg.standaloneD}
-                span={metrics.exitLeftSpan}
-                beamHeadPx={beamHeadPx}
-                reducedMotion={reducedMotion}
-              />
-            </motion.g>
-          </svg>
-        </div>
-      )}
+      {/* z-20 Front Layer — geometric split of Band 0 (P0..P4), hidden outside Band 0 */}
+      <motion.svg
+        aria-hidden="true"
+        width={size.w}
+        height={size.h}
+        viewBox={`0 0 ${size.w} ${size.h}`}
+        overflow="hidden"
+        className="pointer-events-none fixed inset-0 z-20 hidden h-full w-full lg:block"
+        style={{ visibility: frontVisibility }}
+      >
+        <motion.g style={{ y: camY }}>
+          <ForegroundSegment
+            d={master.topReelsSeg.standaloneD}
+            topLen={master.topLen}
+            beamHeadPx={beamHeadPx}
+            reducedMotion={reducedMotion}
+          />
+        </motion.g>
+      </motion.svg>
     </>
   )
 }
