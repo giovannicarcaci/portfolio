@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, Play } from 'lucide-react'
 import { useState } from 'react'
 import type { SiteContent } from '../data/content'
 import { AboutSection } from './AboutSection'
-import { buildWhatsappHref, ContactRow } from './ContactRow'
+import { ContactRow } from './ContactRow'
+import { buildWhatsappHref } from '../lib/whatsapp'
 
 interface MobileExperienceProps {
   content: SiteContent
@@ -244,7 +245,7 @@ export function MobileExperience({
           {content.packages.map((pkg, index) => {
             const { num, label } = splitPackageName(pkg.name, index)
             const isSelected = selectedPackage === pkg.name
-            const whatsappHref = buildWhatsappHref(content.contact, pkg.name)
+            const whatsappHref = buildWhatsappHref(content.contact.whatsappUrl, label)
 
             return (
               <motion.article

@@ -1,20 +1,12 @@
 import { Mail } from 'lucide-react'
 import type { ContactInfo } from '../data/content'
+import { buildWhatsappHref } from '../lib/whatsapp'
 
 interface ContactRowProps {
   contact: ContactInfo
   selectedPackage: string | null
   className?: string
   interactive?: boolean
-}
-
-export function buildWhatsappHref(
-  contact: ContactInfo,
-  selectedPackage: string | null,
-): string {
-  if (!selectedPackage) return contact.whatsappUrl
-  const message = `Hi Giovanni! I'm reaching out from your portfolio regarding the package: ${selectedPackage}`
-  return `${contact.whatsappUrl}?text=${encodeURIComponent(message)}`
 }
 
 export function WhatsappIcon({ className }: { className?: string }) {
@@ -55,7 +47,10 @@ export function ContactRow({
   className = '',
   interactive = true,
 }: ContactRowProps) {
-  const whatsappHref = buildWhatsappHref(contact, selectedPackage)
+  const whatsappHref = buildWhatsappHref(
+    contact.whatsappUrl,
+    selectedPackage?.replace(/^\d+\.\s*/, ''),
+  )
   const hasValidEmail =
     contact.email !== 'coming soon' && contact.email.includes('@')
 

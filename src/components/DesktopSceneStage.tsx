@@ -10,7 +10,8 @@ import {
 } from 'react'
 import type { SiteContent } from '../data/content'
 import { CINEMA_EASE } from '../lib/motion'
-import { buildWhatsappHref, ContactRow } from './ContactRow'
+import { ContactRow } from './ContactRow'
+import { buildWhatsappHref } from '../lib/whatsapp'
 import type { FocusedVideoPayload, FocusVideoItem } from './DesktopVideoFocus'
 import { Footer } from './Footer'
 import { type BeamAnchorKey, LightBeamTrail } from './LightBeamTrail'
@@ -1070,8 +1071,8 @@ export function DesktopSceneStage({
                   const { num, label } = splitPackageName(pkg.name, index)
                   const isSelected = selectedPackage === pkg.name
                   const whatsappHref = buildWhatsappHref(
-                    content.contact,
-                    pkg.name,
+                    content.contact.whatsappUrl,
+                    label,
                   )
 
                   return (
