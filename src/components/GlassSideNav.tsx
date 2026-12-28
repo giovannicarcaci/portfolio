@@ -8,7 +8,7 @@ interface GlassSideNavProps {
 }
 
 const SIDE_NAV_ITEMS = [
-  { id: 'reels', label: 'Reels', targetScene: 0, activeScenes: [0, 1, 2] },
+  { id: 'reels', label: 'Reels', targetScene: 2, activeScenes: [0, 1, 2] },
   { id: 'landscape', label: '16:9', targetScene: 3, activeScenes: [3, 4] },
   { id: 'about', label: 'About', targetScene: 5, activeScenes: [5] },
   { id: 'clients', label: 'Clients', targetScene: 6, activeScenes: [6] },
