@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react'
 import type { ContactInfo } from '../data/content'
+import { hasValidEmail } from '../lib/email'
 import { buildWhatsappHref } from '../lib/whatsapp'
 
 interface ContactRowProps {
@@ -51,8 +52,6 @@ export function ContactRow({
     contact.whatsappUrl,
     selectedPackage?.replace(/^\d+\.\s*/, ''),
   )
-  const hasValidEmail =
-    contact.email !== 'coming soon' && contact.email.includes('@')
 
   return (
     <div
@@ -90,7 +89,7 @@ export function ContactRow({
         </span>
       </a>
 
-      {hasValidEmail ? (
+      {hasValidEmail(contact.email) && (
         <a
           href={`mailto:${contact.email}`}
           tabIndex={interactive ? 0 : -1}
@@ -99,14 +98,6 @@ export function ContactRow({
           <Mail className="h-4 w-4 shrink-0 text-[var(--ink-primary)]/80" />
           <span className="whitespace-nowrap">{contact.email}</span>
         </a>
-      ) : (
-        <div
-          aria-disabled="true"
-          className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2.5 rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-elevated)]/60 px-5 text-xs font-medium tracking-[0.06em] text-[var(--ink-muted)]"
-        >
-          <Mail className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" />
-          <span className="whitespace-nowrap">Email: coming soon</span>
-        </div>
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import type { ContactInfo } from '../data/content'
+import { hasValidEmail } from '../lib/email'
 import { buildWhatsappHref } from '../lib/whatsapp'
 
 interface FooterProps {
@@ -33,9 +34,14 @@ export function Footer({ contact, selectedPackage }: FooterProps) {
           >
             Instagram
           </a>
-          <span className="cursor-default text-[var(--ink-muted)]">
-            Email: coming soon
-          </span>
+          {hasValidEmail(contact.email) && (
+            <a
+              href={`mailto:${contact.email}`}
+              className="transition-colors hover:text-[var(--ink-primary)]"
+            >
+              {contact.email}
+            </a>
+          )}
         </div>
       </div>
     </footer>
